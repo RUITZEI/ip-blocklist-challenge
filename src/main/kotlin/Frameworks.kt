@@ -24,6 +24,8 @@ fun Application.configureFrameworks() {
             single<Prueba> {
                 PruebaImpl()
             }
+            // IpsumService will be registered from Database.kt
+            // after database connection is established
         })
     }
 }

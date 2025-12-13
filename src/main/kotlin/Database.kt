@@ -25,6 +25,10 @@ fun Application.configureDatabases() {
     log.info("Using embedded database: $useEmbedded")
     val dbConnection: Connection = connectToPostgres(embedded = useEmbedded)
     val cityService = CityService(dbConnection)
+    val ipsumService = IpsumService(dbConnection)
+
+    // Register IpsumService in Koin
+    org.koin.core.context.GlobalContext.get().declare(ipsumService)
 
     routing {
 
