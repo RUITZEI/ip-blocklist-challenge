@@ -37,6 +37,7 @@ jib {
 }
 
 dependencies {
+    implementation(libs.hikaricp)
     implementation(libs.koin.ktor)
     implementation(libs.koin.logger.slf4j)
     implementation(libs.ktor.server.core)

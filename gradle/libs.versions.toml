@@ -1,5 +1,6 @@
 [versions]
 h2 = "2.3.232"
+hikaricp = "6.2.1"
 koin = "4.1.2-Beta1"
 kotlin = "2.2.20"
 ktor = "3.3.3"
@@ -7,6 +8,7 @@ logback = "1.4.14"
 postgres = "42.7.8"
 
 [libraries]
+hikaricp = { module = "com.zaxxer:HikariCP", version.ref = "hikaricp" }
 koin-ktor = { module = "io.insert-koin:koin-ktor", version.ref = "koin" }
 koin-logger-slf4j = { module = "io.insert-koin:koin-logger-slf4j", version.ref = "koin" }
 koin-test = { module = "io.insert-koin:koin-test", version.ref = "koin" }

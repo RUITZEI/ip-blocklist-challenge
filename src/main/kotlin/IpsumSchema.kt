@@ -5,9 +5,9 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import java.net.HttpURLConnection
 import java.net.URL
-import java.sql.Connection
 import java.sql.Timestamp
 import java.time.Instant
+import javax.sql.DataSource
 
 @Serializable
 data class IpsumFile(
@@ -44,7 +44,7 @@ data class UpdateResult(
     val etag: String? = null
 )
 
-class IpsumService(private val connection: Connection) {
+class IpsumService(private val dataSource: DataSource) {
     companion object {
         private const val IPSUM_URL = "https://raw.githubusercontent.com/stamparm/ipsum/master/ipsum.txt"
 
@@ -80,25 +80,31 @@ class IpsumService(private val connection: Connection) {
     }
 
     init {
-        val statement = connection.createStatement()
-        statement.executeUpdate(CREATE_TABLE)
+        dataSource.connection.use { connection ->
+            connection.createStatement().use { statement ->
+                statement.executeUpdate(CREATE_TABLE)
+            }
+        }
     }
 
     // Get current metadata from database
     suspend fun getMetadata(url: String = IPSUM_URL): IpsumFile? = withContext(Dispatchers.IO) {
-        val statement = connection.prepareStatement(SELECT_BY_URL)
-        statement.setString(1, url)
-        val resultSet = statement.executeQuery()
-
-        if (resultSet.next()) {
-            IpsumFile(
-                url = resultSet.getString("url"),
-                etag = resultSet.getString("etag"),
-                lastChecked = resultSet.getTimestamp("last_checked")?.toInstant()?.toString(),
-                lastUpdated = resultSet.getTimestamp("last_updated")?.toInstant()?.toString()
-            )
-        } else {
-            null
+        dataSource.connection.use { connection ->
+            connection.prepareStatement(SELECT_BY_URL).use { statement ->
+                statement.setString(1, url)
+                statement.executeQuery().use { resultSet ->
+                    if (resultSet.next()) {
+                        IpsumFile(
+                            url = resultSet.getString("url"),
+                            etag = resultSet.getString("etag"),
+                            lastChecked = resultSet.getTimestamp("last_checked")?.toInstant()?.toString(),
+                            lastUpdated = resultSet.getTimestamp("last_updated")?.toInstant()?.toString()
+                        )
+                    } else {
+                        null
+                    }
+                }
+            }
         }
     }
 
@@ -175,20 +181,26 @@ class IpsumService(private val connection: Connection) {
 
     // Save metadata with new ETag and timestamps
     private fun saveMetadata(url: String, etag: String?) {
-        val now = Timestamp.from(Instant.now())
-        val statement = connection.prepareStatement(UPSERT)
-        statement.setString(1, url)
-        statement.setString(2, etag)
-        statement.setTimestamp(3, now) // last_checked
-        statement.setTimestamp(4, now) // last_updated
-        statement.executeUpdate()
+        dataSource.connection.use { connection ->
+            val now = Timestamp.from(Instant.now())
+            connection.prepareStatement(UPSERT).use { statement ->
+                statement.setString(1, url)
+                statement.setString(2, etag)
+                statement.setTimestamp(3, now) // last_checked
+                statement.setTimestamp(4, now) // last_updated
+                statement.executeUpdate()
+            }
+        }
     }
 
     // Update only the last_checked timestamp
     private fun updateLastChecked(url: String) {
-        val statement = connection.prepareStatement(UPDATE_CHECKED)
-        statement.setTimestamp(1, Timestamp.from(Instant.now()))
-        statement.setString(2, url)
-        statement.executeUpdate()
+        dataSource.connection.use { connection ->
+            connection.prepareStatement(UPDATE_CHECKED).use { statement ->
+                statement.setTimestamp(1, Timestamp.from(Instant.now()))
+                statement.setString(2, url)
+                statement.executeUpdate()
+            }
+        }
     }
 }

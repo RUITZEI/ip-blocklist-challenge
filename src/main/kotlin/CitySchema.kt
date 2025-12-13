@@ -2,12 +2,12 @@ package com.ruitzei
 
 import kotlinx.coroutines.*
 import kotlinx.serialization.Serializable
-import java.sql.Connection
 import java.sql.Statement
+import javax.sql.DataSource
 
 @Serializable
 data class City(val name: String, val population: Int)
-class CityService(private val connection: Connection) {
+class CityService(private val dataSource: DataSource) {
     companion object {
         private const val CREATE_TABLE_CITIES =
             "CREATE TABLE IF NOT EXISTS CITIES (ID SERIAL PRIMARY KEY, NAME VARCHAR(255), POPULATION INT);"
@@ -19,55 +19,71 @@ class CityService(private val connection: Connection) {
     }
 
     init {
-        val statement = connection.createStatement()
-        statement.executeUpdate(CREATE_TABLE_CITIES)
+        dataSource.connection.use { connection ->
+            connection.createStatement().use { statement ->
+                statement.executeUpdate(CREATE_TABLE_CITIES)
+            }
+        }
     }
 
     private var newCityId = 0
 
     // Create new city
     suspend fun create(city: City): Int = withContext(Dispatchers.IO) {
-        val statement = connection.prepareStatement(INSERT_CITY, Statement.RETURN_GENERATED_KEYS)
-        statement.setString(1, city.name)
-        statement.setInt(2, city.population)
-        statement.executeUpdate()
+        dataSource.connection.use { connection ->
+            connection.prepareStatement(INSERT_CITY, Statement.RETURN_GENERATED_KEYS).use { statement ->
+                statement.setString(1, city.name)
+                statement.setInt(2, city.population)
+                statement.executeUpdate()
 
-        val generatedKeys = statement.generatedKeys
-        if (generatedKeys.next()) {
-            return@withContext generatedKeys.getInt(1)
-        } else {
-            throw Exception("Unable to retrieve the id of the newly inserted city")
+                statement.generatedKeys.use { generatedKeys ->
+                    if (generatedKeys.next()) {
+                        return@withContext generatedKeys.getInt(1)
+                    } else {
+                        throw Exception("Unable to retrieve the id of the newly inserted city")
+                    }
+                }
+            }
         }
     }
 
     // Read a city
     suspend fun read(id: Int): City = withContext(Dispatchers.IO) {
-        val statement = connection.prepareStatement(SELECT_CITY_BY_ID)
-        statement.setInt(1, id)
-        val resultSet = statement.executeQuery()
-
-        if (resultSet.next()) {
-            val name = resultSet.getString("name")
-            val population = resultSet.getInt("population")
-            return@withContext City(name, population)
-        } else {
-            throw Exception("Record not found")
+        dataSource.connection.use { connection ->
+            connection.prepareStatement(SELECT_CITY_BY_ID).use { statement ->
+                statement.setInt(1, id)
+                statement.executeQuery().use { resultSet ->
+                    if (resultSet.next()) {
+                        val name = resultSet.getString("name")
+                        val population = resultSet.getInt("population")
+                        return@withContext City(name, population)
+                    } else {
+                        throw Exception("Record not found")
+                    }
+                }
+            }
         }
     }
 
     // Update a city
     suspend fun update(id: Int, city: City) = withContext(Dispatchers.IO) {
-        val statement = connection.prepareStatement(UPDATE_CITY)
-        statement.setString(1, city.name)
-        statement.setInt(2, city.population)
-        statement.setInt(3, id)
-        statement.executeUpdate()
+        dataSource.connection.use { connection ->
+            connection.prepareStatement(UPDATE_CITY).use { statement ->
+                statement.setString(1, city.name)
+                statement.setInt(2, city.population)
+                statement.setInt(3, id)
+                statement.executeUpdate()
+            }
+        }
     }
 
     // Delete a city
     suspend fun delete(id: Int) = withContext(Dispatchers.IO) {
-        val statement = connection.prepareStatement(DELETE_CITY)
-        statement.setInt(1, id)
-        statement.executeUpdate()
+        dataSource.connection.use { connection ->
+            connection.prepareStatement(DELETE_CITY).use { statement ->
+                statement.setInt(1, id)
+                statement.executeUpdate()
+            }
+        }
     }
 }
