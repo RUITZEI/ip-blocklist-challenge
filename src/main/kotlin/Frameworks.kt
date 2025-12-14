@@ -5,6 +5,8 @@ import com.ruitzei.logger.CustomerLogger
 import com.ruitzei.prueba.Prueba
 import com.ruitzei.prueba.PruebaImpl
 import com.ruitzei.real.SyncMetadataDao
+import com.ruitzei.real.blocklist.BlocklistDao
+import com.ruitzei.real.blocklist.BlocklistDaoImpl
 import com.ruitzei.real.metadata.SyncMetadata
 import com.ruitzei.real.metadata.SyncMetadataDaoImpl
 import io.ktor.client.*
@@ -42,6 +44,10 @@ fun Application.configureFrameworks() {
 
             single<SyncMetadataDao> {
                 SyncMetadataDaoImpl(get(), get())
+            }
+
+            single<BlocklistDao> {
+                BlocklistDaoImpl(get(), get())
             }
 
             single<HelloService> {

@@ -3,6 +3,7 @@ package com.ruitzei
 import com.ruitzei.logger.AppLogger
 import com.ruitzei.prueba.Prueba
 import com.ruitzei.real.SyncMetadataDao
+import com.ruitzei.real.blocklist.BlocklistDao
 import com.ruitzei.real.metadata.MetadataStatus
 import io.ktor.http.*
 import io.ktor.server.application.*
@@ -32,6 +33,8 @@ fun Application.configureRouting() {
                 )
             }
 
+            val ipsDao: BlocklistDao by inject()
+            ipsDao.getAll()
         }
 
         get("/probanding") {
