@@ -31,7 +31,7 @@ class ApplicationTest : KoinTest {
                 }
 
                 single<SyncMetadataDao> {
-                    SyncMetadataDaoImpl(get())
+                    SyncMetadataDaoImpl(get(), get())
                 }
             })
     }

@@ -4,17 +4,17 @@ import com.ruitzei.logger.AppLogger
 import com.ruitzei.logger.CustomerLogger
 import com.ruitzei.prueba.Prueba
 import com.ruitzei.prueba.PruebaImpl
-import com.ruitzei.real.SyncMetadataDao
+import com.ruitzei.real.*
 import com.ruitzei.real.blocklist.BlocklistDao
 import com.ruitzei.real.blocklist.BlocklistDaoImpl
-import com.ruitzei.real.metadata.SyncMetadata
 import com.ruitzei.real.metadata.SyncMetadataDaoImpl
+import com.ruitzei.real.service.IpCheckerService
+import com.ruitzei.real.service.IpCheckerServiceImpl
 import io.ktor.client.*
 import io.ktor.server.application.*
 import org.koin.dsl.module
 import org.koin.ktor.plugin.Koin
 import org.koin.logger.slf4jLogger
-import javax.sql.DataSource
 
 fun Application.configureFrameworks() {
     install(Koin) {
@@ -50,10 +50,28 @@ fun Application.configureFrameworks() {
                 BlocklistDaoImpl(get(), get())
             }
 
+            single<BlocklistClient> {
+                BlocklistClientImpl(get())
+            }
+
+            single<BlocklistCache> {
+                BlockListCacheImpl()
+            }
+
+            single<BlockListRepository> {
+                BlocklistRepositoryImpl(
+                    get(), get(), get(), get(), get(),
+                )
+            }
+
             single<HelloService> {
                 HelloService {
                     println(environment.log.info("Hello, World!"))
                 }
+            }
+
+            single<IpCheckerService> {
+                IpCheckerServiceImpl(get())
             }
 
             single<Prueba> {

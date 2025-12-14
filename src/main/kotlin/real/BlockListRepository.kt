@@ -1,11 +1,10 @@
 package com.ruitzei.real
 
-import com.ruitzei.IpsumFile
 import com.ruitzei.real.metadata.SyncMetadata
-import java.time.Instant
 
 interface BlockListRepository {
-    fun test()
+    suspend fun test()
+    fun isBlocked(ip: String): Boolean
 }
 
 interface BlocklistCache {

@@ -1,5 +1,6 @@
 package com.ruitzei
 
+import com.ruitzei.real.presentation.blockListCheckerRouting
 import io.ktor.server.application.*
 
 fun main(args: Array<String>) {
@@ -12,4 +13,5 @@ fun Application.module() {
     configureDatabases()
     configureRouting()
     configureIpsumRouting()
+    blockListCheckerRouting()
 }

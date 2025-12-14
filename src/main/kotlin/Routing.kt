@@ -2,6 +2,7 @@ package com.ruitzei
 
 import com.ruitzei.logger.AppLogger
 import com.ruitzei.prueba.Prueba
+import com.ruitzei.real.BlockListRepository
 import com.ruitzei.real.SyncMetadataDao
 import com.ruitzei.real.blocklist.BlocklistDao
 import com.ruitzei.real.metadata.MetadataStatus
@@ -35,6 +36,9 @@ fun Application.configureRouting() {
 
             val ipsDao: BlocklistDao by inject()
             ipsDao.getAll()
+
+            val repository: BlockListRepository by inject()
+            repository.test()
         }
 
         get("/probanding") {
