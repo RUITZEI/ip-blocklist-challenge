@@ -27,12 +27,12 @@ FROM eclipse-temurin:22-jre-alpine
 
 WORKDIR /app
 
-# Copy the built application from builder stage
-COPY --from=builder /app/build/install/muun-challenge /app
+# Copy the built fat JAR from builder stage
+COPY --from=builder /app/build/libs/*-all.jar /app/app.jar
 
 # Expose port (Railway will set PORT env var)
 EXPOSE 8080
 ENV PORT=8080
 
 # Run the application
-CMD ["/app/bin/muun-challenge"]
+CMD ["java", "-jar", "/app/app.jar"]
