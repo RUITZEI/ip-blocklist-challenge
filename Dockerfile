@@ -1,5 +1,5 @@
 # Stage 1: Build the application
-FROM gradle:8.5-jdk22-alpine AS builder
+FROM eclipse-temurin:22-jdk-alpine AS builder
 
 WORKDIR /app
 
@@ -9,6 +9,9 @@ COPY gradlew .
 COPY build.gradle.kts .
 COPY settings.gradle.kts .
 COPY gradle.properties* ./
+
+# Make gradlew executable
+RUN chmod +x ./gradlew
 
 # Download dependencies (this layer will be cached)
 RUN ./gradlew dependencies --no-daemon || true
