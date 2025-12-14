@@ -1,7 +1,6 @@
 package com.ruitzei
 
 import com.ruitzei.logger.AppLogger
-import com.ruitzei.prueba.Prueba
 import com.ruitzei.real.BlockListRepository
 import com.ruitzei.real.SyncMetadataDao
 import com.ruitzei.real.blocklist.BlocklistDao
@@ -12,11 +11,9 @@ import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import org.koin.ktor.ext.inject
 import java.time.Instant
-import java.time.LocalDate
 
 fun Application.configureRouting() {
     val logger: AppLogger by inject()
-    val prueba: Prueba by inject()
 
     routing {
         get("/") {
@@ -62,7 +59,7 @@ fun Application.configureRouting() {
                 call.application.environment.log.info("Hello darknes my old friend")
                 call.respondText("Hello mister $name!", status = HttpStatusCode.OK)
                 logger.info("THIS IS INFORMATIOn")
-                logger.info("Prueba value: ${prueba.probanding()}")
+                logger.error("THIS IS ErroooooOooOoOr")
             } else {
                 application.environment.log.info("Returning an error")
                 call.respondText("Super errro", status = HttpStatusCode.InternalServerError)

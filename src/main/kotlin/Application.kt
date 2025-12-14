@@ -16,9 +16,7 @@ fun main(args: Array<String>) {
 
 fun Application.module() {
     configureFrameworks()
-    configureSerialization()
     configureDatabases()
     configureRouting()
-    configureIpsumRouting()
     blockListCheckerRouting()
 }

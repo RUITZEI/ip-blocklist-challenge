@@ -11,14 +11,14 @@ class BlocklistClientImpl(
     private val httpClient: HttpClient
 ) : BlocklistClient {
     override suspend fun fetchBlockListETag(): String = withContext(Dispatchers.IO) {
-        val content = httpClient.fetchETagWithRetry(TEST_URL)
+        val content = httpClient.fetchETagWithRetry(Konstants.FILE_URL)
 
         content.orEmpty()
     }
 
     override suspend fun fetchBlockList(): List<String> = withContext(Dispatchers.IO) {
         // Download with exponential backoff retry
-        val content = httpClient.downloadWithRetry(Konstants.TEST_URL)
+        val content = httpClient.downloadWithRetry(Konstants.FILE_URL)
 
         // Filter the content
         val ips = content.lineSequence()

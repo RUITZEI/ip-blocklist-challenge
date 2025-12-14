@@ -19,11 +19,11 @@ enum class MetadataStatus {
     companion object {
         fun fromString(value: String?): MetadataStatus? {
             return when (value) {
-                "IN_PROGRESS" -> MetadataStatus.IN_PROGRESS
-                "SUCCESS" -> MetadataStatus.SUCCESS
-                "ERROR" -> MetadataStatus.ERROR
-                "EXPIRED" -> MetadataStatus.EXPIRED
-                "NEVER_RUN" -> MetadataStatus.NEVER_RUN
+                "IN_PROGRESS" -> IN_PROGRESS
+                "SUCCESS" -> SUCCESS
+                "ERROR" -> ERROR
+                "EXPIRED" -> EXPIRED
+                "NEVER_RUN" -> NEVER_RUN
                 else -> null
             }
         }

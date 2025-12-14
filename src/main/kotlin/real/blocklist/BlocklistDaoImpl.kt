@@ -3,7 +3,6 @@ package com.ruitzei.real.blocklist
 import com.ruitzei.logger.AppLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.h2.command.CommandInterface.DROP_TABLE
 import javax.sql.DataSource
 
 class BlocklistDaoImpl(

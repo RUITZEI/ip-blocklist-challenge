@@ -1,14 +1,10 @@
 package com.ruitzei.real.metadata
 
-import com.ruitzei.IpsumFile
 import com.ruitzei.logger.AppLogger
-import com.ruitzei.real.Konstants
 import com.ruitzei.real.SyncMetadataDao
-import io.ktor.server.application.log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.sql.Timestamp
-import java.time.Instant
 import javax.sql.DataSource
 
 class SyncMetadataDaoImpl(

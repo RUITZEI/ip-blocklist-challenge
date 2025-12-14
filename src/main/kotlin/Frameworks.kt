@@ -2,8 +2,6 @@ package com.ruitzei
 
 import com.ruitzei.logger.AppLogger
 import com.ruitzei.logger.CustomerLogger
-import com.ruitzei.prueba.Prueba
-import com.ruitzei.prueba.PruebaImpl
 import com.ruitzei.real.*
 import com.ruitzei.real.blocklist.BlocklistDao
 import com.ruitzei.real.blocklist.BlocklistDaoImpl
@@ -29,14 +27,6 @@ fun Application.configureFrameworks() {
             // We'll use declare() to register it after creation
 
             // Services
-            single<CityService> {
-                CityService(get())
-            }
-
-            single<IpsumService> {
-                IpsumService(get(), get())
-            }
-
             // Other dependencies
             single<AppLogger> {
                 CustomerLogger(logger = log)
@@ -64,18 +54,8 @@ fun Application.configureFrameworks() {
                 )
             }
 
-            single<HelloService> {
-                HelloService {
-                    println(environment.log.info("Hello, World!"))
-                }
-            }
-
             single<IpCheckerService> {
                 IpCheckerServiceImpl(get())
-            }
-
-            single<Prueba> {
-                PruebaImpl()
             }
         })
     }
