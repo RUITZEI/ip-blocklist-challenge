@@ -33,6 +33,7 @@ COPY --from=builder /app/build/libs/*-all.jar /app/app.jar
 # Expose port (Railway will set PORT env var)
 EXPOSE 8080
 ENV PORT=8080
+ENV KTOR_DATABASE_EMBEDDED=false
 
 # Run the application
 CMD ["java", "-jar", "/app/app.jar"]
