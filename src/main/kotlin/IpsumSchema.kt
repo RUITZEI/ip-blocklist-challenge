@@ -1,10 +1,9 @@
 package com.ruitzei
 
+import io.ktor.client.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import java.net.HttpURLConnection
-import java.net.URL
 import java.sql.Timestamp
 import java.time.Instant
 import javax.sql.DataSource
@@ -44,7 +43,10 @@ data class UpdateResult(
     val etag: String? = null
 )
 
-class IpsumService(private val dataSource: DataSource) {
+class IpsumService(
+    private val dataSource: DataSource,
+    private val httpClient: HttpClient
+) {
     companion object {
         private const val IPSUM_URL = "https://raw.githubusercontent.com/stamparm/ipsum/master/ipsum.txt"
 
@@ -144,34 +146,28 @@ class IpsumService(private val dataSource: DataSource) {
         }
     }
 
-    // Fetch remote ETag from HTTP headers (no download)
-    private fun fetchRemoteETag(url: String): String? {
+    // Fetch remote ETag from HTTP headers (no download) - with retry logic
+    private suspend fun fetchRemoteETag(url: String): String? {
         return try {
-            val connection = URL(url).openConnection() as HttpURLConnection
-            connection.requestMethod = "HEAD" // Only get headers
-            connection.connect()
-
-            val etag = connection.getHeaderField("ETag")
-            connection.disconnect()
-
-            etag?.replace("\"", "") // Remove quotes from ETag
+            httpClient.fetchETagWithRetry(url)
         } catch (e: Exception) {
             null
         }
     }
 
-    // Download and filter the file, then update metadata
+    // Download and filter the file, then update metadata - with retry logic
     suspend fun downloadAndProcess(url: String = IPSUM_URL): List<String> = withContext(Dispatchers.IO) {
         val remoteEtag = fetchRemoteETag(url)
 
-        // Download and filter
-        val ips = URL(url).openStream().bufferedReader().useLines { lines ->
-            lines
-                .filter { !it.startsWith("#") && it.isNotBlank() }
-                .filter { !it.matches(Regex(".*\\s[1-2]$")) }
-                .map { it.split("\t").first() }
-                .toList()
-        }
+        // Download with exponential backoff retry
+        val content = httpClient.downloadWithRetry(url)
+
+        // Filter the content
+        val ips = content.lineSequence()
+            .filter { !it.startsWith("#") && it.isNotBlank() }
+            .filter { !it.matches(Regex(".*\\s[1-2]$")) }
+            .map { it.split("\t").first() }
+            .toList()
 
         // Save metadata
         saveMetadata(url, remoteEtag)

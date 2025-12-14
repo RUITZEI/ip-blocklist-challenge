@@ -9,31 +9,33 @@ import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import javax.sql.DataSource
 import org.koin.dsl.module
+import org.koin.ktor.ext.inject
 import org.koin.ktor.plugin.Koin
 import org.koin.logger.slf4jLogger
 
 fun Application.configureDatabases() {
-    // Create HikariCP DataSource
+    // Create and register DataSource in Koin
     val dataSource: DataSource = createHikariDataSource()
+    org.koin.core.context.GlobalContext.get().declare(dataSource)
 
-    // Initialize services with DataSource
-    val cityService = CityService(dataSource)
-    val ipsumService = IpsumService(dataSource)
+    // Get services from Koin (they'll be created with injected dependencies)
+    val cityService by inject<CityService>()
+    val ipsumService by inject<IpsumService>()
+    val httpClient by inject<io.ktor.client.HttpClient>()
 
-    // Register in Koin
-    org.koin.core.context.GlobalContext.get().apply {
-        declare(dataSource)
-        declare(cityService)
-        declare(ipsumService)
-    }
-
-    // Shutdown hook for graceful pool closure
+    // Shutdown hooks for graceful cleanup
     environment.monitor.subscribe(ApplicationStopped) {
-        log.info("Shutting down HikariCP connection pool...")
+        log.info("Shutting down resources...")
+
+        // Close HikariCP pool
         if (dataSource is com.zaxxer.hikari.HikariDataSource) {
             dataSource.close()
-            log.info("HikariCP pool closed successfully")
+            log.info("HikariCP pool closed")
         }
+
+        // Close HTTP client
+        httpClient.close()
+        log.info("HTTP client closed")
     }
 
     routing {
