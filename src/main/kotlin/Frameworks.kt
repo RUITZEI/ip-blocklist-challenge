@@ -4,6 +4,9 @@ import com.ruitzei.logger.AppLogger
 import com.ruitzei.logger.CustomerLogger
 import com.ruitzei.prueba.Prueba
 import com.ruitzei.prueba.PruebaImpl
+import com.ruitzei.real.SyncMetadataDao
+import com.ruitzei.real.metadata.SyncMetadata
+import com.ruitzei.real.metadata.SyncMetadataDaoImpl
 import io.ktor.client.*
 import io.ktor.server.application.*
 import org.koin.dsl.module
@@ -35,6 +38,10 @@ fun Application.configureFrameworks() {
             // Other dependencies
             single<AppLogger> {
                 CustomerLogger(logger = log)
+            }
+
+            single<SyncMetadataDao> {
+                SyncMetadataDaoImpl(get(), get())
             }
 
             single<HelloService> {

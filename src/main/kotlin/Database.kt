@@ -1,5 +1,7 @@
 package com.ruitzei
 
+import com.ruitzei.real.SyncMetadataDao
+import com.ruitzei.real.metadata.SyncMetadataDaoImpl
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.application.*
@@ -22,6 +24,7 @@ fun Application.configureDatabases() {
     val cityService by inject<CityService>()
     val ipsumService by inject<IpsumService>()
     val httpClient by inject<io.ktor.client.HttpClient>()
+    val syncMetadataDao by inject<SyncMetadataDao>()
 
     // Shutdown hooks for graceful cleanup
     environment.monitor.subscribe(ApplicationStopped) {

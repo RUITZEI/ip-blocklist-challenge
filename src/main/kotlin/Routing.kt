@@ -2,11 +2,15 @@ package com.ruitzei
 
 import com.ruitzei.logger.AppLogger
 import com.ruitzei.prueba.Prueba
+import com.ruitzei.real.SyncMetadataDao
+import com.ruitzei.real.metadata.MetadataStatus
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import org.koin.ktor.ext.inject
+import java.time.Instant
+import java.time.LocalDate
 
 fun Application.configureRouting() {
     val logger: AppLogger by inject()
@@ -15,6 +19,19 @@ fun Application.configureRouting() {
     routing {
         get("/") {
             call.respondText("Hello World!")
+
+            val syncMetadataDao: SyncMetadataDao by inject()
+            val metadata = syncMetadataDao.getIpsumMetadata()
+            if (metadata != null) {
+                syncMetadataDao.updateMetadata(
+                    metadata.copy(
+                        eTag = "AAAA-BBBBB-CCCCC",
+                        updatedAt = Instant.now(),
+                        status = MetadataStatus.EXPIRED
+                    )
+                )
+            }
+
         }
 
         get("/probanding") {

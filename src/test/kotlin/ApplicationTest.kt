@@ -1,24 +1,22 @@
 import com.ruitzei.createHttpClient
 import com.ruitzei.module
-import com.ruitzei.prueba.MockPruebaImpl
-import com.ruitzei.prueba.Prueba
-import com.ruitzei.real.BlockListCacheImpl
-import com.ruitzei.real.BlockListService
-import com.ruitzei.real.BlocklistServiceImpl
+import com.ruitzei.real.BlocklistClient
+import com.ruitzei.real.BlocklistClientImpl
+import com.ruitzei.real.SyncMetadataDao
+import com.ruitzei.real.metadata.SyncMetadataDaoImpl
 import io.ktor.client.HttpClient
 import io.ktor.client.request.*
 import io.ktor.http.*
 import io.ktor.server.testing.*
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
-import org.koin.java.KoinJavaComponent.inject
 import org.koin.test.KoinTest
 import org.koin.test.KoinTestRule
 import org.koin.test.inject
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class ApplicationTest: KoinTest {
+class ApplicationTest : KoinTest {
 
     @get:Rule
     val koinTestRule = KoinTestRule.create {
@@ -28,13 +26,19 @@ class ApplicationTest: KoinTest {
                 single<HttpClient> {
                     createHttpClient()
                 }
-                single<BlockListService> {
-                    BlocklistServiceImpl(get())
+                single<BlocklistClient> {
+                    BlocklistClientImpl(get())
+                }
+
+                single<SyncMetadataDao> {
+                    SyncMetadataDaoImpl(get())
                 }
             })
     }
 
-    val blockListService: BlockListService by inject()
+    val blocklistClient: BlocklistClient by inject()
+
+    val syncMetadataDao: SyncMetadataDao by inject()
 
     @Test
     fun testRoot() = testApplication {
@@ -51,8 +55,11 @@ class ApplicationTest: KoinTest {
 //        val list = blockListService.fetchBlockList()
 //        println(list)
 
-        val etag = blockListService.fetchBlockListETag()
-        println(etag)
+//        val etag = blocklistClient.fetchBlockListETag()
+//        println(etag)
+
+        val metadata = syncMetadataDao.getIpsumMetadata()
+        println("metadata: $metadata")
     }
 
 }

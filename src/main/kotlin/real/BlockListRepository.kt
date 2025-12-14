@@ -1,6 +1,8 @@
 package com.ruitzei.real
 
 import com.ruitzei.IpsumFile
+import com.ruitzei.real.metadata.SyncMetadata
+import java.time.Instant
 
 interface BlockListRepository {
     fun test()
@@ -13,17 +15,12 @@ interface BlocklistCache {
     fun isIpBlocked(ip: String): Boolean
 }
 
-interface BlockListService {
+interface BlocklistClient {
     suspend fun fetchBlockListETag(): String
     suspend fun fetchBlockList(): List<String>
 }
 
-interface MetadataDao {
-    suspend fun getIpsumMetadata(): IpsumFile?
-    fun upsertIpsum(ipsum: MetadataDto)
-    fun updateLastChecked(ipsum: IpsumFile)
-}
-
-interface MetadataService {
-    suspend fun fetchIpsumMetadata(url: String): MetadataDto?
+interface SyncMetadataDao {
+    suspend fun getIpsumMetadata(): SyncMetadata?
+    suspend fun updateMetadata(metadata: SyncMetadata)
 }

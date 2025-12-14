@@ -1,6 +1,5 @@
 package com.ruitzei.real
 
-import com.ruitzei.createHttpClient
 import com.ruitzei.downloadWithRetry
 import com.ruitzei.fetchETagWithRetry
 import com.ruitzei.real.Konstants.TEST_URL
@@ -8,9 +7,9 @@ import io.ktor.client.HttpClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-class BlocklistServiceImpl(
+class BlocklistClientImpl(
     private val httpClient: HttpClient
-) : BlockListService {
+) : BlocklistClient {
     override suspend fun fetchBlockListETag(): String = withContext(Dispatchers.IO) {
         val content = httpClient.fetchETagWithRetry(TEST_URL)
 
