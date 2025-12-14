@@ -20,7 +20,7 @@ RUN ./gradlew dependencies --no-daemon || true
 COPY src src
 
 # Build the application
-RUN ./gradlew installDist --no-daemon
+RUN ./gradlew jibDockerBuild
 
 # Stage 2: Create lightweight runtime image
 FROM eclipse-temurin:22-jre-alpine
