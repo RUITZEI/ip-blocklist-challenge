@@ -55,19 +55,39 @@ fun Application.getDatabaseSettings(): DatabaseSettings {
             isEmbedded = true
         )
     } else {
-        val url = System.getenv("KTOR_POSTGRES_URL")
-            ?: environment.config.property("postgres.url").getString()
-        val user = System.getenv("KTOR_POSTGRES_USER")
-            ?: environment.config.property("postgres.user").getString()
-        val password = System.getenv("KTOR_POSTGRES_PASSWORD")
-            ?: environment.config.property("postgres.password").getString()
+        // Check for Railway's DATABASE_URL first
+        val databaseUrl = System.getenv("DATABASE_URL")
 
-        DatabaseSettings(
-            jdbcUrl = url,
-            username = user,
-            password = password,
-            driverClassName = "org.postgresql.Driver",
-            isEmbedded = false
-        )
+        if (databaseUrl != null && databaseUrl.startsWith("postgresql://")) {
+            // Parse Railway's DATABASE_URL format: postgresql://user:password@host:port/database
+            log.info("Using DATABASE_URL from Railway")
+            val uri = java.net.URI(databaseUrl)
+            val userInfo = uri.userInfo?.split(":") ?: listOf("", "")
+
+            DatabaseSettings(
+                jdbcUrl = "jdbc:postgresql://${uri.host}:${uri.port}${uri.path}",
+                username = userInfo[0],
+                password = userInfo.getOrNull(1) ?: "",
+                driverClassName = "org.postgresql.Driver",
+                isEmbedded = false
+            )
+        } else {
+            // Fallback to individual environment variables
+            log.info("Using individual environment variables for PostgreSQL")
+            val url = System.getenv("KTOR_POSTGRES_URL")
+                ?: environment.config.property("postgres.url").getString()
+            val user = System.getenv("KTOR_POSTGRES_USER")
+                ?: environment.config.property("postgres.user").getString()
+            val password = System.getenv("KTOR_POSTGRES_PASSWORD")
+                ?: environment.config.property("postgres.password").getString()
+
+            DatabaseSettings(
+                jdbcUrl = url,
+                username = user,
+                password = password,
+                driverClassName = "org.postgresql.Driver",
+                isEmbedded = false
+            )
+        }
     }
 }

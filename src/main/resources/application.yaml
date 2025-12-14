@@ -2,10 +2,6 @@ ktor:
   application:
     modules:
       - com.ruitzei.ApplicationKt.module
-    development: true
-    deployment:
-      - watch:
-      - classes
   deployment:
     port: 8080
 database:
