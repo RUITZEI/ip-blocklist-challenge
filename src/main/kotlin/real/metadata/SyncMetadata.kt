@@ -3,10 +3,10 @@ package com.ruitzei.real.metadata
 import java.time.Instant
 
 data class SyncMetadata(
-    val id: Int,
-    val eTag: String?,
-    val updatedAt: Instant?,
-    val status: MetadataStatus
+    val id: Int = 1,
+    val eTag: String? = null,
+    val updatedAt: Instant? = null,
+    val status: MetadataStatus = MetadataStatus.NEVER_RUN
 )
 
 enum class MetadataStatus {

@@ -2,6 +2,7 @@ package com.ruitzei.real.presentation
 
 import com.ruitzei.logger.AppLogger
 import com.ruitzei.real.BlockListRepository
+import com.ruitzei.real.service.IpCheckerService
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
 import io.ktor.server.response.respondText
@@ -11,7 +12,7 @@ import io.ktor.server.routing.routing
 import org.koin.ktor.ext.inject
 
 fun Application.blockListCheckerRouting() {
-    val repository: BlockListRepository by inject()
+    val ipCheckerService: IpCheckerService by inject()
     val appLogger by inject<AppLogger>()
 
     routing {
@@ -19,8 +20,9 @@ fun Application.blockListCheckerRouting() {
             val ip = call.parameters["ip"]
             val isValidIP = ip?.isValidIPv4()
 
+
             if (isValidIP == true) {
-                call.respondText(repository.isBlocked(ip).toString())
+                call.respondText(ipCheckerService.isBlocked(ip).toString())
             } else {
                 call.respondText("Not a valid IP", status = HttpStatusCode.BadRequest)
             }

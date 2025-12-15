@@ -2,9 +2,11 @@ package com.ruitzei
 
 import com.ruitzei.logger.AppLogger
 import com.ruitzei.real.BlockListRepository
+import com.ruitzei.real.Konstants
 import com.ruitzei.real.SyncMetadataDao
 import com.ruitzei.real.blocklist.BlocklistDao
 import com.ruitzei.real.metadata.MetadataStatus
+import io.ktor.client.HttpClient
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.response.*
@@ -14,28 +16,14 @@ import java.time.Instant
 
 fun Application.configureRouting() {
     val logger: AppLogger by inject()
+    val httpClient: HttpClient by inject()
 
     routing {
         get("/") {
+            val response = httpClient.fetchETagWithRetry(Konstants.FILE_URL)
+            logger.info("Response is ${response.orEmpty()}")
+
             call.respondText("Hello World!")
-
-            val syncMetadataDao: SyncMetadataDao by inject()
-            val metadata = syncMetadataDao.getIpsumMetadata()
-            if (metadata != null) {
-                syncMetadataDao.updateMetadata(
-                    metadata.copy(
-                        eTag = "AAAA-BBBBB-CCCCC",
-                        updatedAt = Instant.now(),
-                        status = MetadataStatus.EXPIRED
-                    )
-                )
-            }
-
-            val ipsDao: BlocklistDao by inject()
-            ipsDao.getAll()
-
-            val repository: BlockListRepository by inject()
-            repository.test()
         }
 
         get("/probanding") {

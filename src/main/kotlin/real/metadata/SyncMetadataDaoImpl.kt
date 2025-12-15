@@ -5,6 +5,7 @@ import com.ruitzei.real.SyncMetadataDao
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.sql.Timestamp
+import java.time.Instant
 import javax.sql.DataSource
 
 class SyncMetadataDaoImpl(
@@ -55,6 +56,16 @@ class SyncMetadataDaoImpl(
         }
     }
 
+    override suspend fun updateMetadataStatus(status: MetadataStatus): Unit = withContext(Dispatchers.IO) {
+        dataSource.connection.use { connection ->
+            connection.prepareStatement(UPDATE_METADATA_STATUS).use { statement ->
+                statement.setString(1, status.name)
+                statement.setTimestamp(2, Timestamp.from(Instant.now()))
+                statement.executeUpdate()
+            }
+        }
+    }
+
     companion object {
         private const val CREATE_TABLE = """
             CREATE TABLE IF NOT EXISTS sync_metadata (
@@ -75,6 +86,14 @@ class SyncMetadataDaoImpl(
               etag = ?,
               updated_at = ?,
               status = ?
+          WHERE id = 1
+      """
+
+        private const val UPDATE_METADATA_STATUS = """
+          UPDATE sync_metadata
+          SET 
+              status = ?,
+              updated_at = ?
           WHERE id = 1
       """
     }

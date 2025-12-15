@@ -42,7 +42,7 @@ fun Application.createHikariDataSource(): HikariDataSource {
 fun Application.getDatabaseSettings(): DatabaseSettings {
     val envEmbedded = System.getenv("KTOR_DATABASE_EMBEDDED")
     val configEmbedded = environment.config.propertyOrNull("database.embedded")?.getString()
-    val isEmbedded = (envEmbedded ?: configEmbedded)?.toBoolean() ?: true
+    val isEmbedded = (envEmbedded ?: configEmbedded)?.toBoolean() ?: false
 
     log.info("Database mode: ${if (isEmbedded) "H2 Embedded" else "PostgreSQL"}")
 
@@ -94,24 +94,41 @@ fun Application.getDatabaseSettings(): DatabaseSettings {
                 isEmbedded = false
             )
         } else {
-            // Fallback to individual environment variables or config
-            log.info("Using individual environment variables for PostgreSQL")
-            val url = System.getenv("KTOR_POSTGRES_URL")
-                ?: environment.config.property("postgres.url").getString()
-            val user = System.getenv("KTOR_POSTGRES_USER")
-                ?: environment.config.property("postgres.user").getString()
-            val password = System.getenv("KTOR_POSTGRES_PASSWORD")
-                ?: environment.config.property("postgres.password").getString()
+            // Check for explicit environment variables first
+            val envUrl = System.getenv("KTOR_POSTGRES_URL")
+            val envUser = System.getenv("KTOR_POSTGRES_USER")
+            val envPassword = System.getenv("KTOR_POSTGRES_PASSWORD")
 
-            log.info("Connecting to: $url")
+            if (envUrl != null) {
+                log.info("Using KTOR_POSTGRES_* environment variables")
+                log.info("Connecting to: $envUrl")
 
-            DatabaseSettings(
-                jdbcUrl = url,
-                username = user,
-                password = password,
-                driverClassName = "org.postgresql.Driver",
-                isEmbedded = false
-            )
+                DatabaseSettings(
+                    jdbcUrl = envUrl,
+                    username = envUser ?: "postgres",
+                    password = envPassword ?: "",
+                    driverClassName = "org.postgresql.Driver",
+                    isEmbedded = false
+                )
+            } else {
+                // Fallback to application.yaml config (for local development)
+                log.warn("⚠️ No DATABASE_URL or PGHOST env vars found, falling back to application.yaml")
+                log.warn("⚠️ If you're in production, make sure to set DATABASE_URL!")
+                
+                val url = environment.config.property("postgres.url").getString()
+                val user = environment.config.property("postgres.user").getString()
+                val password = environment.config.property("postgres.password").getString()
+
+                log.info("Connecting to: $url")
+
+                DatabaseSettings(
+                    jdbcUrl = url,
+                    username = user,
+                    password = password,
+                    driverClassName = "org.postgresql.Driver",
+                    isEmbedded = false
+                )
+            }
         }
     }
 }

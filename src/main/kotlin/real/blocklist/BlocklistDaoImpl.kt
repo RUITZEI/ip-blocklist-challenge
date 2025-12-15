@@ -102,7 +102,7 @@ class BlocklistDaoImpl(
         """
 
         private const val GET_ALL = """
-            SELECT ip::text FROM blocked_ips
+            SELECT host(ip) FROM blocked_ips
         """
     }
 }
