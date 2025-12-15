@@ -2,6 +2,7 @@ package com.ruitzei
 
 import com.ruitzei.logger.AppLogger
 import com.ruitzei.real.BlockListRepository
+import com.ruitzei.real.service.SanityCheckerService
 import io.ktor.server.application.*
 import kotlinx.coroutines.*
 import org.koin.ktor.ext.inject
@@ -12,6 +13,7 @@ import kotlin.time.Duration.Companion.minutes
  */
 fun Application.configureScheduledTasks() {
     val repository: BlockListRepository by inject()
+    val sanityCheckerService: SanityCheckerService by inject()
     val logger: AppLogger by inject()
 
     // Subscribe to application lifecycle
@@ -20,7 +22,7 @@ fun Application.configureScheduledTasks() {
         
         // Launch the periodic task in a coroutine
         CoroutineScope(Dispatchers.Default + SupervisorJob()).launch {
-            runBlocklistSync(repository, logger)
+            runBlocklistSync(repository, logger, sanityCheckerService)
         }
     }
 
@@ -34,7 +36,8 @@ fun Application.configureScheduledTasks() {
  */
 private suspend fun runBlocklistSync(
     repository: BlockListRepository,
-    logger: AppLogger
+    logger: AppLogger,
+    sanityCheckerService: SanityCheckerService
 ) {
     // Initial delay before first run (e.g., wait for app to fully initialize)
     delay(10_000) // 10 seconds
@@ -44,6 +47,8 @@ private suspend fun runBlocklistSync(
             logger.info("⏰ Running scheduled blocklist sync...")
             repository.test() // or whatever function you want to call
             logger.info("✅ Scheduled blocklist sync completed")
+            sanityCheckerService.check()
+            logger.info("✅ Sanity check completed")
         } catch (e: CancellationException) {
             logger.info("Scheduled task cancelled")
             throw e // Re-throw to properly cancel the coroutine

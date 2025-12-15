@@ -8,7 +8,11 @@ class CustomerLogger(private val logger: Logger): AppLogger {
         logger.info(message)
     }
 
-    override fun error(msg: String, ex: Throwable?) {
-        logger.error(msg)
+    override fun error(msg: String, throwable: Throwable?) {
+        if (throwable != null) {
+            logger.error(msg, throwable)
+        } else {
+            logger.error(msg)
+        }
     }
 }

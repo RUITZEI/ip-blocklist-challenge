@@ -44,7 +44,7 @@ class BlocklistDaoImpl(
 
                 // Batch insert
                 connection.prepareStatement(INSERT_IPS).use { statement ->
-                    ips.chunked(1000).forEachIndexed { batchIndex, batch ->
+                    ips.chunked(10_000).forEachIndexed { batchIndex, batch ->
                         batch.forEach { ip ->
                             statement.setString(1, ip)
                             statement.addBatch()

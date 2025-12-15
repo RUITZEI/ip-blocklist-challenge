@@ -8,6 +8,8 @@ import com.ruitzei.real.blocklist.BlocklistDaoImpl
 import com.ruitzei.real.metadata.SyncMetadataDaoImpl
 import com.ruitzei.real.service.IpCheckerService
 import com.ruitzei.real.service.IpCheckerServiceImpl
+import com.ruitzei.real.service.SanityCheckerService
+import com.ruitzei.real.service.SanityCheckerServiceImpl
 import io.ktor.client.*
 import io.ktor.server.application.*
 import org.koin.dsl.module
@@ -56,6 +58,10 @@ fun Application.configureFrameworks() {
 
             single<IpCheckerService> {
                 IpCheckerServiceImpl(get())
+            }
+
+            single<SanityCheckerService> {
+                SanityCheckerServiceImpl(get(), get(), get(), get())
             }
         })
     }

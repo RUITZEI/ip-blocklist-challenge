@@ -19,6 +19,8 @@ class SyncMetadataDaoImpl(
                 // TODO: should this be a transaction?
                 statement.executeUpdate(CREATE_TABLE)
                 statement.execute(INSERT_FIRST)
+                statement.executeUpdate(MIGRATION1)
+                statement.executeUpdate(MIGRATION_2)
             }
         }
     }
@@ -34,6 +36,8 @@ class SyncMetadataDaoImpl(
                             id = resultSet.getInt("id"),
                             eTag = resultSet.getString("etag"),
                             updatedAt = resultSet.getTimestamp("updated_at")?.toInstant(),
+                            lastSuccessfulSync = resultSet.getTimestamp("last_successful_sync")?.toInstant(),
+                            consecutiveFailures = resultSet.getInt("consecutive_failures"),
                             status = MetadataStatus.fromString(resultSet.getString("status"))
                                 ?: MetadataStatus.NEVER_RUN
                         )
@@ -45,22 +49,68 @@ class SyncMetadataDaoImpl(
         }
     }
 
-    override suspend fun updateMetadata(metadata: SyncMetadata): Unit = withContext(Dispatchers.IO) {
+    override suspend fun processSyncedAtUpdate() {
+        val now = Instant.now()
+
         dataSource.connection.use { connection ->
-            connection.prepareStatement(UPDATE_METADATA).use { statement ->
-                statement.setString(1, metadata.eTag)
-                statement.setTimestamp(2, metadata.updatedAt?.let { Timestamp.from(it) })
-                statement.setString(3, metadata.status.name)
+            connection.prepareStatement(METADATA_SYNC_UPDATE).use { statement ->
+                statement.setTimestamp(1, Timestamp.from(now))
+                statement.setTimestamp(2, Timestamp.from(now))
+                statement.setInt(3, 0)
                 statement.executeUpdate()
             }
         }
     }
 
-    override suspend fun updateMetadataStatus(status: MetadataStatus): Unit = withContext(Dispatchers.IO) {
+    override suspend fun processInProgress(metadata: SyncMetadata) {
+        val now = Instant.now()
+
         dataSource.connection.use { connection ->
-            connection.prepareStatement(UPDATE_METADATA_STATUS).use { statement ->
-                statement.setString(1, status.name)
-                statement.setTimestamp(2, Timestamp.from(Instant.now()))
+            connection.prepareStatement(METADATA_RECORD_IN_PROGRESS).use { statement ->
+                statement.setString(1, metadata.eTag)
+                statement.setString(2, MetadataStatus.IN_PROGRESS.name)
+                statement.setTimestamp(3, Timestamp.from(now))
+                statement.executeUpdate()
+            }
+        }
+    }
+
+    override suspend fun processSuccess(etag: String) {
+        val now = Instant.now()
+
+        dataSource.connection.use { connection ->
+            connection.prepareStatement(METADATA_RECORD_SUCCESS).use { statement ->
+                statement.setString(1, etag)
+                statement.setString(2, MetadataStatus.SUCCESS.name)
+                statement.setTimestamp(3, Timestamp.from(now))
+                statement.setTimestamp(4, Timestamp.from(now))
+                statement.setInt(5, 0)
+                statement.executeUpdate()
+            }
+        }
+    }
+
+    override suspend fun processFailure(metadata: SyncMetadata) {
+        val now = Instant.now()
+
+        dataSource.connection.use { connection ->
+            connection.prepareStatement(METADATA_RECORD_ERROR).use { statement ->
+                statement.setString(1, metadata.eTag)
+                statement.setString(2, metadata.status.name)
+                statement.setTimestamp(3, Timestamp.from(now))
+                statement.setInt(4, metadata.consecutiveFailures + 1)
+                statement.executeUpdate()
+            }
+        }
+    }
+
+    override suspend fun processExpired() {
+        val now = Instant.now()
+
+        dataSource.connection.use { connection ->
+            connection.prepareStatement(METADATA_RECORD_EXPIRED).use { statement ->
+                statement.setString(1, MetadataStatus.EXPIRED.name)
+                statement.setTimestamp(2, Timestamp.from(now))
                 statement.executeUpdate()
             }
         }
@@ -80,21 +130,61 @@ class SyncMetadataDaoImpl(
 
         private const val GET_ELEMENT = "SELECT * FROM sync_metadata WHERE id = 1"
 
-        private const val UPDATE_METADATA = """
+        private const val METADATA_SYNC_UPDATE = """
           UPDATE sync_metadata
-          SET 
-              etag = ?,
-              updated_at = ?,
-              status = ?
+          SET
+            updated_at = ?,
+            last_successful_sync = ?,
+            consecutive_failures = ?
           WHERE id = 1
       """
 
-        private const val UPDATE_METADATA_STATUS = """
+        private const val METADATA_RECORD_EXPIRED = """
           UPDATE sync_metadata
           SET 
-              status = ?,
-              updated_at = ?
+            status = ?,
+            updated_at = ?
           WHERE id = 1
       """
+
+        private const val METADATA_RECORD_IN_PROGRESS = """
+          UPDATE sync_metadata
+          SET 
+            etag = ?,
+            status = ?,
+            updated_at = ?
+          WHERE id = 1
+      """
+
+        private const val METADATA_RECORD_SUCCESS = """
+          UPDATE sync_metadata
+          SET 
+            etag = ?,
+            status = ?,
+            updated_at = ?,
+            last_successful_sync = ?,
+            consecutive_failures = ?
+          WHERE id = 1
+      """
+
+        private const val METADATA_RECORD_ERROR = """
+          UPDATE sync_metadata
+          SET 
+            etag = ?,
+            status = ?,
+            updated_at = ?,
+            consecutive_failures = ?
+          WHERE id = 1
+      """
+
+        private const val MIGRATION1 = """
+            ALTER TABLE sync_metadata
+            ADD COLUMN IF NOT EXISTS last_successful_sync TIMESTAMP WITH TIME ZONE;
+        """
+
+        private const val MIGRATION_2 = """
+            ALTER TABLE sync_metadata
+            ADD COLUMN IF NOT EXISTS consecutive_failures INTEGER DEFAULT 0;
+        """
     }
 }

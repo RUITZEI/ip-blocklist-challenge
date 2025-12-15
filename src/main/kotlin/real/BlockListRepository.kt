@@ -1,6 +1,5 @@
 package com.ruitzei.real
 
-import com.ruitzei.real.metadata.MetadataStatus
 import com.ruitzei.real.metadata.SyncMetadata
 
 interface BlockListRepository {
@@ -23,6 +22,9 @@ interface BlocklistClient {
 
 interface SyncMetadataDao {
     suspend fun getIpsumMetadata(): SyncMetadata?
-    suspend fun updateMetadata(metadata: SyncMetadata)
-    suspend fun updateMetadataStatus(status: MetadataStatus)
+    suspend fun processSyncedAtUpdate()
+    suspend fun processInProgress(metadata: SyncMetadata)
+    suspend fun processSuccess(etag: String)
+    suspend fun processFailure(metadata: SyncMetadata)
+    suspend fun processExpired()
 }
