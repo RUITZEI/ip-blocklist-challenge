@@ -136,9 +136,9 @@ suspend fun HttpClient.fetchETagWithRetry(url: String): String? {
 suspend fun HttpClient.downloadWithRetry(url: String): String {
     return executeWithRetry(
         config = RetryConfig(
-            maxRetries = 5,  // More retries for downloads
+            maxRetries = 10,
             initialDelayMs = 2000,
-            maxDelayMs = 30_000
+            maxDelayMs = 60_000
         )
     ) {
         val response = get(url)

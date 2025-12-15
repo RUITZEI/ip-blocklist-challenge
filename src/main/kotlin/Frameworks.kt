@@ -5,11 +5,15 @@ import com.ruitzei.logger.CustomerLogger
 import com.ruitzei.real.*
 import com.ruitzei.real.blocklist.BlocklistDao
 import com.ruitzei.real.blocklist.BlocklistDaoImpl
+import com.ruitzei.real.metadata.MetadataManager
+import com.ruitzei.real.metadata.MetadataManagerImpl
 import com.ruitzei.real.metadata.SyncMetadataDaoImpl
 import com.ruitzei.real.service.IpCheckerService
 import com.ruitzei.real.service.IpCheckerServiceImpl
 import com.ruitzei.real.service.SanityCheckerService
 import com.ruitzei.real.service.SanityCheckerServiceImpl
+import com.ruitzei.real.storage.BlocklistStorage
+import com.ruitzei.real.storage.BlocklistStorageImpl
 import io.ktor.client.*
 import io.ktor.server.application.*
 import org.koin.dsl.module
@@ -50,9 +54,21 @@ fun Application.configureFrameworks() {
                 BlockListCacheImpl()
             }
 
+            // Facade layers
+            single<MetadataManager> {
+                MetadataManagerImpl(get())
+            }
+
+            single<BlocklistStorage> {
+                BlocklistStorageImpl(get(), get())
+            }
+
             single<BlockListRepository> {
                 BlocklistRepositoryImpl(
-                    get(), get(), get(), get(), get(),
+                    get(),  // BlocklistClient
+                    get(),  // MetadataManager
+                    get(),  // BlocklistStorage
+                    get()   // AppLogger
                 )
             }
 
@@ -61,7 +77,11 @@ fun Application.configureFrameworks() {
             }
 
             single<SanityCheckerService> {
-                SanityCheckerServiceImpl(get(), get(), get(), get())
+                SanityCheckerServiceImpl(
+                    get(),  // MetadataManager
+                    get(),  // BlocklistStorage
+                    get()   // AppLogger
+                )
             }
         })
     }

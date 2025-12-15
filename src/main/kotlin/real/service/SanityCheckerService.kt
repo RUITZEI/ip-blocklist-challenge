@@ -1,32 +1,32 @@
 package com.ruitzei.real.service
 
 import com.ruitzei.logger.AppLogger
-import com.ruitzei.real.BlocklistCache
-import com.ruitzei.real.SyncMetadataDao
-import com.ruitzei.real.blocklist.BlocklistDao
+import com.ruitzei.real.metadata.MetadataManager
 import com.ruitzei.real.metadata.MetadataStatus
 import com.ruitzei.real.metadata.SyncMetadata
+import com.ruitzei.real.storage.BlocklistStorage
 import java.time.Duration
 import java.time.Instant
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.toJavaDuration
 
 interface SanityCheckerService {
     suspend fun check(): Unit
 }
 
 class SanityCheckerServiceImpl(
-    private val blocklistDao: BlocklistDao,
-    private val metadataDao: SyncMetadataDao,
-    private val blocklistCache: BlocklistCache,
+    private val metadataManager: MetadataManager,
+    private val storage: BlocklistStorage,
     private val appLogger: AppLogger,
-): SanityCheckerService {
+) : SanityCheckerService {
+
     override suspend fun check() {
-        val metadata = metadataDao.getIpsumMetadata()
+        val metadata = metadataManager.getCurrentMetadata()
 
         if (shouldClearCache(metadata)) {
-            blocklistDao.dropTable()
-            blocklistCache.clearCache()
-
-            metadataDao.processExpired()
+            appLogger.info("Clearing stale data")
+            storage.clearAll()
+            metadataManager.markAsExpired()
         }
     }
 
@@ -49,8 +49,8 @@ class SanityCheckerServiceImpl(
 
         // Clear if data is too old
         val lastSuccess = metadata.lastSuccessfulSync ?: return true
-        val ageMinutes = Duration.between(lastSuccess, Instant.now()).toMinutes()
-        if (ageMinutes > MAX_DATA_AGE_MINUTES) {
+        val ageMinutes = Duration.between(lastSuccess, Instant.now())
+        if (ageMinutes > MAX_AGE.toJavaDuration()) {
             appLogger.error("Data is stale: $ageMinutes minutes old")
             return true
         }
@@ -59,7 +59,7 @@ class SanityCheckerServiceImpl(
     }
 
     companion object {
-        private const val MAX_DATA_AGE_MINUTES = 60L
+        private val MAX_AGE = 60.minutes
         private const val CONSECUTIVE_FAILURE_THRESHOLD = 5
     }
 }
