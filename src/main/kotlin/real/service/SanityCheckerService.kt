@@ -7,8 +7,6 @@ import com.ruitzei.real.metadata.SyncMetadata
 import com.ruitzei.real.storage.BlocklistStorage
 import java.time.Duration
 import java.time.Instant
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.toJavaDuration
 
 interface SanityCheckerService {
     suspend fun check(): Unit

@@ -20,7 +20,7 @@ http:
     jitterMs: 500
 
 database:
-  embedded: true  # Default for local development
+  embedded: false
   hikari:
     maximumPoolSize: 10
     minimumIdle: 5

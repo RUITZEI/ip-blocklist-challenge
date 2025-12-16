@@ -18,10 +18,8 @@ class BlocklistClientImpl(
     }
 
     override suspend fun fetchBlockList(): List<String> = withContext(Dispatchers.IO) {
-        // Download with exponential backoff retry
         val content = httpClient.downloadWithRetry(config.blocklist.url, config.http.retry)
 
-        // Filter the content
         val ips = content.lineSequence()
             .filter { !it.startsWith("#") && it.isNotBlank() }
             .filter { !it.matches(Regex(".*\\s[1-2]$")) }

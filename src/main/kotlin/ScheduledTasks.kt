@@ -41,7 +41,6 @@ private suspend fun runBlocklistSync(
     sanityCheckerService: SanityCheckerService,
     config: AppConfig
 ) {
-    // Initial delay before first run (e.g., wait for app to fully initialize)
     delay(config.sync.initialDelaySeconds * 1000)
 
     while (true) {
@@ -49,6 +48,7 @@ private suspend fun runBlocklistSync(
             logger.info("⏰ Running scheduled blocklist sync...")
             repository.test()
             logger.info("✅ Scheduled blocklist sync completed")
+            logger.info("⏰ Starting Sanity Check")
             sanityCheckerService.check()
             logger.info("✅ Sanity check completed")
         } catch (e: CancellationException) {

@@ -5,9 +5,9 @@ import java.time.Instant
 data class SyncMetadata(
     val id: Int = 1,
     val eTag: String? = null,
-    val updatedAt: Instant? = null,              // Last attempt (success or failure)
-    val lastSuccessfulSync: Instant? = null,     // NEW: Last successful sync
-    val consecutiveFailures: Int = 0,            // NEW: Failure counter
+    val updatedAt: Instant? = null,
+    val lastSuccessfulSync: Instant? = null,
+    val consecutiveFailures: Int = 0,
     val status: MetadataStatus = MetadataStatus.NEVER_RUN
 )
 

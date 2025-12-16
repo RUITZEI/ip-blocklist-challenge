@@ -20,8 +20,7 @@ class BlocklistStorageImpl(
 
     override suspend fun store(ips: List<String>) {
         blocklistDao.storeItems(ips)
-        // TODO: check this
-//        blocklistCache.initCache(ips.toHashSet())
+        blocklistCache.initCache(ips.toHashSet())
     }
 
     override fun getAll(): Set<String> {
