@@ -22,7 +22,6 @@ fun Application.createHikariDataSource(appConfig: AppConfig): HikariDataSource {
         password = settings.password
         driverClassName = settings.driverClassName
 
-        // Use config values, with special handling for embedded mode
         maximumPoolSize = if (settings.isEmbedded) 5 else hikariPoolConfig.maximumPoolSize
         minimumIdle = if (settings.isEmbedded) 2 else hikariPoolConfig.minimumIdle
         connectionTimeout = hikariPoolConfig.connectionTimeoutMs
