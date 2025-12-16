@@ -4,9 +4,42 @@ ktor:
       - com.ruitzei.ApplicationKt.module
   deployment:
     port: 8080
+
+http:
+  client:
+    maxConnectionsCount: 100
+    maxConnectionsPerRoute: 20
+    connectTimeoutMs: 10000
+    requestTimeoutMs: 60000
+    socketTimeoutMs: 30000
+  retry:
+    maxRetries: 3
+    initialDelayMs: 1000
+    maxDelayMs: 10000
+    factor: 2.0
+    jitterMs: 500
+
 database:
   embedded: true  # Default for local development
+  hikari:
+    maximumPoolSize: 10
+    minimumIdle: 5
+    connectionTimeoutMs: 30000
+    idleTimeoutMs: 600000
+    maxLifetimeMs: 1800000
+    validationTimeoutMs: 5000
+    leakDetectionThresholdMs: 0
+
 postgres:
   url: "jdbc:postgresql://localhost/default"
   user: username
   password: password
+
+blocklist:
+  maxDataAgeMinutes: 60
+  consecutiveFailureThreshold: 5
+  url: "https://raw.githubusercontent.com/stamparm/ipsum/master/levels/1.txt"
+
+sync:
+  initialDelaySeconds: 10
+  intervalMinutes: 15

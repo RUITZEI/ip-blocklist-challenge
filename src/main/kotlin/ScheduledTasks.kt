@@ -15,18 +15,19 @@ fun Application.configureScheduledTasks() {
     val repository: BlockListRepository by inject()
     val sanityCheckerService: SanityCheckerService by inject()
     val logger: AppLogger by inject()
+    val config: AppConfig by inject()
 
     // Subscribe to application lifecycle
-    environment.monitor.subscribe(ApplicationStarted) {
+    monitor.subscribe(ApplicationStarted) {
         logger.info("🚀 Application started - scheduling background tasks")
-        
+
         // Launch the periodic task in a coroutine
         CoroutineScope(Dispatchers.Default + SupervisorJob()).launch {
-            runBlocklistSync(repository, logger, sanityCheckerService)
+            runBlocklistSync(repository, logger, sanityCheckerService, config)
         }
     }
 
-    environment.monitor.subscribe(ApplicationStopped) {
+    monitor.subscribe(ApplicationStopped) {
         logger.info("🛑 Application stopping - background tasks will be cancelled")
     }
 }
@@ -37,15 +38,16 @@ fun Application.configureScheduledTasks() {
 private suspend fun runBlocklistSync(
     repository: BlockListRepository,
     logger: AppLogger,
-    sanityCheckerService: SanityCheckerService
+    sanityCheckerService: SanityCheckerService,
+    config: AppConfig
 ) {
     // Initial delay before first run (e.g., wait for app to fully initialize)
-    delay(10_000) // 10 seconds
-    
+    delay(config.sync.initialDelaySeconds * 1000)
+
     while (true) {
         try {
             logger.info("⏰ Running scheduled blocklist sync...")
-            repository.test() // or whatever function you want to call
+            repository.test()
             logger.info("✅ Scheduled blocklist sync completed")
             sanityCheckerService.check()
             logger.info("✅ Sanity check completed")
@@ -55,7 +57,7 @@ private suspend fun runBlocklistSync(
         } catch (e: Exception) {
             logger.error("❌ Scheduled blocklist sync failed: ${e.message}", e)
         }
-        
-        delay(15.minutes) // Wait 15 minutes before next run
+
+        delay(config.sync.intervalMinutes.minutes)
     }
 }

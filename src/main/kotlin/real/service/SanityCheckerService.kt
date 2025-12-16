@@ -18,6 +18,7 @@ class SanityCheckerServiceImpl(
     private val metadataManager: MetadataManager,
     private val storage: BlocklistStorage,
     private val appLogger: AppLogger,
+    private val config: com.ruitzei.AppConfig
 ) : SanityCheckerService {
 
     override suspend fun check() {
@@ -42,7 +43,7 @@ class SanityCheckerServiceImpl(
         }
 
         // Clear if too many failures
-        if (metadata.consecutiveFailures >= CONSECUTIVE_FAILURE_THRESHOLD) {
+        if (metadata.consecutiveFailures >= config.blocklist.consecutiveFailureThreshold) {
             appLogger.error("Too many failures: ${metadata.consecutiveFailures}")
             return true
         }
@@ -50,16 +51,12 @@ class SanityCheckerServiceImpl(
         // Clear if data is too old
         val lastSuccess = metadata.lastSuccessfulSync ?: return true
         val ageMinutes = Duration.between(lastSuccess, Instant.now())
-        if (ageMinutes > MAX_AGE.toJavaDuration()) {
+        val maxAge = Duration.ofMinutes(config.blocklist.maxDataAgeMinutes)
+        if (ageMinutes > maxAge) {
             appLogger.error("Data is stale: $ageMinutes minutes old")
             return true
         }
 
         return false
-    }
-
-    companion object {
-        private val MAX_AGE = 60.minutes
-        private const val CONSECUTIVE_FAILURE_THRESHOLD = 5
     }
 }

@@ -17,37 +17,28 @@ import kotlin.time.Duration.Companion.seconds
  * - Timeouts
  * - Exponential backoff retry logic
  */
-fun createHttpClient(): HttpClient = HttpClient(CIO) {
+fun createHttpClient(config: AppConfig): HttpClient = HttpClient(CIO) {
+    val clientConfig = config.http.client
+
     engine {
-        maxConnectionsCount = 100
+        maxConnectionsCount = clientConfig.maxConnectionsCount
         endpoint {
-            maxConnectionsPerRoute = 20
-            connectTimeout = 10_000 // 10 seconds
-            requestTimeout = 60_000 // 60 seconds
-            socketTimeout = 30_000  // 30 seconds
+            maxConnectionsPerRoute = clientConfig.maxConnectionsPerRoute
+            connectTimeout = clientConfig.connectTimeoutMs
+            requestTimeout = clientConfig.requestTimeoutMs
+            socketTimeout = clientConfig.socketTimeoutMs
         }
     }
 
     install(HttpTimeout) {
-        requestTimeoutMillis = 60_000
-        connectTimeoutMillis = 10_000
-        socketTimeoutMillis = 30_000
+        requestTimeoutMillis = clientConfig.requestTimeoutMs
+        connectTimeoutMillis = clientConfig.connectTimeoutMs
+        socketTimeoutMillis = clientConfig.socketTimeoutMs
     }
 
     // Don't follow redirects automatically - we want to handle them explicitly
     followRedirects = false
 }
-
-/**
- * Retry configuration for exponential backoff
- */
-data class RetryConfig(
-    val maxRetries: Int = 3,
-    val initialDelayMs: Long = 1000,
-    val maxDelayMs: Long = 10_000,
-    val factor: Double = 2.0,
-    val jitterMs: Long = 500
-)
 
 /**
  * Execute HTTP request with exponential backoff retry logic
@@ -62,7 +53,7 @@ data class RetryConfig(
  * - Successful responses (2xx, 3xx)
  */
 suspend fun <T> HttpClient.executeWithRetry(
-    config: RetryConfig = RetryConfig(),
+    config: RetryConfig,
     block: suspend HttpClient.() -> T
 ): T {
     var lastException: Exception? = null
@@ -113,8 +104,8 @@ suspend fun <T> HttpClient.executeWithRetry(
 /**
  * Fetch ETag header with retry logic
  */
-suspend fun HttpClient.fetchETagWithRetry(url: String): String? {
-    return executeWithRetry {
+suspend fun HttpClient.fetchETagWithRetry(url: String, retryConfig: RetryConfig): String? {
+    return executeWithRetry(retryConfig) {
         try {
             val response = head(url)
 
@@ -133,12 +124,14 @@ suspend fun HttpClient.fetchETagWithRetry(url: String): String? {
 /**
  * Download file content with retry logic
  */
-suspend fun HttpClient.downloadWithRetry(url: String): String {
+suspend fun HttpClient.downloadWithRetry(url: String, retryConfig: RetryConfig): String {
     return executeWithRetry(
         config = RetryConfig(
             maxRetries = 10,
             initialDelayMs = 2000,
-            maxDelayMs = 60_000
+            maxDelayMs = 60_000,
+            factor = retryConfig.factor,
+            jitterMs = retryConfig.jitterMs
         )
     ) {
         val response = get(url)

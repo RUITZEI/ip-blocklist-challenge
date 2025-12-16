@@ -1,30 +1,21 @@
 package com.ruitzei
 
-import com.ruitzei.real.SyncMetadataDao
-import com.ruitzei.real.metadata.SyncMetadataDaoImpl
-import io.ktor.http.*
-import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.application.*
-import io.ktor.server.plugins.contentnegotiation.*
-import io.ktor.server.request.*
-import io.ktor.server.response.*
-import io.ktor.server.routing.*
-import javax.sql.DataSource
-import org.koin.dsl.module
 import org.koin.ktor.ext.inject
-import org.koin.ktor.plugin.Koin
-import org.koin.logger.slf4jLogger
+import javax.sql.DataSource
 
 fun Application.configureDatabases() {
+    val appConfig by inject<AppConfig>()
+
     // Create and register DataSource in Koin
-    val dataSource: DataSource = createHikariDataSource()
+    val dataSource: DataSource = createHikariDataSource(appConfig)
     org.koin.core.context.GlobalContext.get().declare(dataSource)
 
     // Get services from Koin (they'll be created with injected dependencies)
     val httpClient by inject<io.ktor.client.HttpClient>()
 
     // Shutdown hooks for graceful cleanup
-    environment.monitor.subscribe(ApplicationStopped) {
+    monitor.subscribe(ApplicationStopped) {
         log.info("Shutting down resources...")
 
         // Close HikariCP pool

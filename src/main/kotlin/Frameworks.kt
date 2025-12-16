@@ -21,12 +21,20 @@ import org.koin.ktor.plugin.Koin
 import org.koin.logger.slf4jLogger
 
 fun Application.configureFrameworks() {
+    // Load application configuration
+    val appConfig = loadConfig()
+
     install(Koin) {
         slf4jLogger()
         modules(module {
+            // Configuration (singleton, shared across app)
+            single<AppConfig> {
+                appConfig
+            }
+
             // Infrastructure - HttpClient (singleton, shared across app)
             single<HttpClient> {
-                createHttpClient()
+                createHttpClient(get())
             }
 
             // Infrastructure - DataSource (will be set from Database.kt)
@@ -47,7 +55,7 @@ fun Application.configureFrameworks() {
             }
 
             single<BlocklistClient> {
-                BlocklistClientImpl(get())
+                BlocklistClientImpl(get(), get())
             }
 
             single<BlocklistCache> {
@@ -80,7 +88,8 @@ fun Application.configureFrameworks() {
                 SanityCheckerServiceImpl(
                     get(),  // MetadataManager
                     get(),  // BlocklistStorage
-                    get()   // AppLogger
+                    get(),  // AppLogger
+                    get()   // AppConfig
                 )
             }
         })

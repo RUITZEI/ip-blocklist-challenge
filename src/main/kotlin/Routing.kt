@@ -17,10 +17,11 @@ import java.time.Instant
 fun Application.configureRouting() {
     val logger: AppLogger by inject()
     val httpClient: HttpClient by inject()
+    val config: AppConfig by inject()
 
     routing {
         get("/") {
-            val response = httpClient.fetchETagWithRetry(Konstants.FILE_URL)
+            val response = httpClient.fetchETagWithRetry(Konstants.FILE_URL, config.http.retry)
             logger.info("Response is ${response.orEmpty()}")
 
             call.respondText("Hello World!")
