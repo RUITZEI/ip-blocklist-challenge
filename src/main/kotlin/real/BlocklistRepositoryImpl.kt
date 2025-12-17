@@ -63,7 +63,7 @@ class BlocklistRepositoryImpl(
         }
     }
 
-    override fun isBlocked(ip: String): Boolean {
+    override fun isBlocked(ip: String): Boolean? {
         // Lazy initialization of the in-memory cache
         if (!storage.isCacheInitialized()) {
             appLogger.info("Cache not initialized - loading from storage")
@@ -74,7 +74,7 @@ class BlocklistRepositoryImpl(
 
         if (storage.isCacheEmpty()) {
             appLogger.error("Blocklist cache is empty - data is stale")
-            throw IllegalStateException("Blocklist data unavailable")
+            return null
         }
 
         return storage.isBlocked(ip)

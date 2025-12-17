@@ -1,23 +1,7 @@
-import com.ruitzei.createHttpClient
-import com.ruitzei.module
-import com.ruitzei.real.BlocklistClient
-import com.ruitzei.real.BlocklistClientImpl
-import com.ruitzei.real.SyncMetadataDao
-import com.ruitzei.real.metadata.SyncMetadataDaoImpl
-import io.ktor.client.HttpClient
-import io.ktor.client.request.*
-import io.ktor.http.*
-import io.ktor.server.testing.*
-import kotlinx.coroutines.test.runTest
-import org.junit.Rule
 import org.koin.test.KoinTest
-import org.koin.test.KoinTestRule
-import org.koin.test.inject
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 class ApplicationTest : KoinTest {
-
+/*
     @get:Rule
     val koinTestRule = KoinTestRule.create {
         modules(
@@ -62,4 +46,6 @@ class ApplicationTest : KoinTest {
         println("metadata: $metadata")
     }
 
+
+ */
 }

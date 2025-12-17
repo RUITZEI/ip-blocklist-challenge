@@ -4,7 +4,7 @@ import com.ruitzei.real.metadata.SyncMetadata
 
 interface BlockListRepository {
     suspend fun test()
-    fun isBlocked(ip: String): Boolean
+    fun isBlocked(ip: String): Boolean?
 }
 
 interface BlocklistCache {

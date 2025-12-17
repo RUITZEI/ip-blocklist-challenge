@@ -6,8 +6,12 @@ kotlin = "2.2.20"
 ktor = "3.3.3"
 logback = "1.4.14"
 postgres = "42.7.8"
+mockk = "1.13.13"
+coroutines = "1.9.0"
 
 [libraries]
+mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 hikaricp = { module = "com.zaxxer:HikariCP", version.ref = "hikaricp" }
 koin-ktor = { module = "io.insert-koin:koin-ktor", version.ref = "koin" }
 koin-logger-slf4j = { module = "io.insert-koin:koin-logger-slf4j", version.ref = "koin" }

@@ -15,16 +15,14 @@ fun Application.blockListCheckerRouting() {
             val ip = call.parameters["ip"]
             val isValidIP = ip?.isValidIPv4()
 
-
             if (isValidIP == true) {
-                try {
-                    val isBlocked = ipCheckerService.isBlocked(ip).toString()
-                    call.respondText(isBlocked)
-                } catch (e: IllegalStateException) {
+                ipCheckerService.isBlocked(ip)?.let {
+                    call.respondText(it.toString())
+                } ?: run {
                     call.respond(HttpStatusCode.ServiceUnavailable)
                 }
             } else {
-                call.respondText("Not a valid IP", status = HttpStatusCode.BadRequest)
+                call.respond(HttpStatusCode.BadRequest)
             }
         }
     }

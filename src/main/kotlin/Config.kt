@@ -131,7 +131,7 @@ fun Application.loadConfig(): AppConfig {
         database = DatabaseConfig(
             embedded = getEnvBoolean("KTOR_DATABASE_EMBEDDED")
                 ?: config.propertyOrNull("database.embedded")?.getString()?.toBoolean()
-                ?: true,
+                ?: false,
             url = getEnv("KTOR_POSTGRES_URL")
                 ?: config.propertyOrNull("postgres.url")?.getString()
                 ?: "jdbc:postgresql://localhost/default",
