@@ -1,6 +1,10 @@
 package com.ruitzei
 
-import com.ruitzei.real.presentation.blockListCheckerRouting
+import com.ruitzei.infrastructure.di.configureFrameworks
+import com.ruitzei.infrastructure.database.configureDatabases
+import com.ruitzei.infrastructure.scheduler.configureScheduledTasks
+import com.ruitzei.blocklist.presentation.configureRouting
+import com.ruitzei.blocklist.presentation.blockListCheckerRouting
 import io.ktor.server.application.*
 import io.ktor.server.netty.*
 

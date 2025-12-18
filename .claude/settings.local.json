@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git mv src/main/kotlin/DatabaseConfig.kt src/main/kotlin/config/DatabaseConfig.kt)",
+      "Bash(cd /Users/ruitzei/Downloads/muun-challenge && git mv:*)",
+      "Bash(git mv src/main/kotlin/Frameworks.kt src/main/kotlin/infrastructure/di/DependencyInjection.kt)",
+      "Bash(git mv:*)",
+      "Bash(rmdir:*)"
+    ]
+  }
+}
