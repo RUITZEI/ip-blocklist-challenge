@@ -6,7 +6,7 @@ import com.ruitzei.logger.AppLogger
 import com.ruitzei.real.metadata.MetadataManager
 import com.ruitzei.real.metadata.MetadataStatus
 import com.ruitzei.real.metadata.SyncMetadata
-import com.ruitzei.real.storage.BlocklistStorage
+import com.ruitzei.real.storage.BlocklistRepository
 import io.mockk.*
 import kotlinx.coroutines.test.runTest
 import java.time.Instant
@@ -15,14 +15,14 @@ import kotlin.test.Test
 class SanityCheckerServiceTest {
 
     private val metadataManager = mockk<MetadataManager>()
-    private val storage = mockk<BlocklistStorage>()
+    private val storage = mockk<BlocklistRepository>()
     private val appLogger = mockk<AppLogger>(relaxed = true)
     private val config = mockk<AppConfig>()
     private val blocklistConfig = mockk<BlocklistConfig>()
 
     private val service = SanityCheckerServiceImpl(
         metadataManager = metadataManager,
-        storage = storage,
+        repository = storage,
         appLogger = appLogger,
         config = config
     )
@@ -31,9 +31,9 @@ class SanityCheckerServiceTest {
     fun `check does nothing on first run with NEVER_RUN status`() = runTest {
         coEvery { metadataManager.getCurrentMetadata() } returns SyncMetadata(status = MetadataStatus.NEVER_RUN)
 
-        service.check()
+        service()
 
-        coVerify(exactly = 0) { storage.clearAll() }
+        coVerify(exactly = 0) { storage.clearBlocklist() }
         coVerify(exactly = 0) { metadataManager.markAsExpired() }
     }
 
@@ -41,21 +41,21 @@ class SanityCheckerServiceTest {
     fun `check does nothing when metadata is null`() = runTest {
         coEvery { metadataManager.getCurrentMetadata() } returns null
 
-        service.check()
+        service()
 
-        coVerify(exactly = 0) { storage.clearAll() }
+        coVerify(exactly = 0) { storage.clearBlocklist() }
         coVerify(exactly = 0) { metadataManager.markAsExpired() }
     }
 
     @Test
     fun `check clears cache when status is EXPIRED`() = runTest {
         coEvery { metadataManager.getCurrentMetadata() } returns SyncMetadata(status = MetadataStatus.EXPIRED)
-        coEvery { storage.clearAll() } just Runs
+        coEvery { storage.clearBlocklist() } just Runs
         coEvery { metadataManager.markAsExpired() } just Runs
 
-        service.check()
+        service()
 
-        coVerify { storage.clearAll() }
+        coVerify { storage.clearBlocklist() }
         coVerify { metadataManager.markAsExpired() }
     }
 
@@ -69,12 +69,12 @@ class SanityCheckerServiceTest {
             consecutiveFailures = 5,
             lastSuccessfulSync = Instant.now()
         )
-        coEvery { storage.clearAll() } just Runs
+        coEvery { storage.clearBlocklist() } just Runs
         coEvery { metadataManager.markAsExpired() } just Runs
 
-        service.check()
+        service()
 
-        coVerify { storage.clearAll() }
+        coVerify { storage.clearBlocklist() }
         coVerify { metadataManager.markAsExpired() }
     }
 
@@ -89,12 +89,12 @@ class SanityCheckerServiceTest {
             consecutiveFailures = 0,
             lastSuccessfulSync = Instant.now().minusSeconds(3600 * 2)
         )
-        coEvery { storage.clearAll() } just Runs
+        coEvery { storage.clearBlocklist() } just Runs
         coEvery { metadataManager.markAsExpired() } just Runs
 
-        service.check()
+        service()
 
-        coVerify { storage.clearAll() }
+        coVerify { storage.clearBlocklist() }
         coVerify { metadataManager.markAsExpired() }
     }
 
@@ -110,9 +110,9 @@ class SanityCheckerServiceTest {
             lastSuccessfulSync = Instant.now().minusSeconds(60)
         )
 
-        service.check()
+        service()
 
-        coVerify(exactly = 0) { storage.clearAll() }
+        coVerify(exactly = 0) { storage.clearBlocklist() }
         coVerify(exactly = 0) { metadataManager.markAsExpired() }
     }
 }

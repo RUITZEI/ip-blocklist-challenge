@@ -2,11 +2,6 @@ package com.ruitzei.real
 
 import com.ruitzei.real.metadata.SyncMetadata
 
-interface BlockListRepository {
-    suspend fun test()
-    fun isBlocked(ip: String): Boolean?
-}
-
 interface BlocklistCache {
     fun initCache(ips: HashSet<String>)
     fun isInitialized(): Boolean

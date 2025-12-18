@@ -37,8 +37,8 @@ class BlocklistDaoImpl(
 
             try {
                 // First truncate the table
-                val truncated = connection.createStatement().use { statement ->
-                    statement.executeUpdate(TRUNCATE_TABLE)  // ✅ Use executeUpdate, not execute
+                connection.createStatement().use { statement ->
+                    statement.executeUpdate(TRUNCATE_TABLE)
                 }
                 appLogger.info("Truncated blocklist table")
 
@@ -50,23 +50,22 @@ class BlocklistDaoImpl(
                             statement.addBatch()
                         }
 
-                        val batchResults = statement.executeBatch()  // ✅ Returns int[] with row counts
+                        val batchResults = statement.executeBatch()
                         val batchInserted = batchResults.sum()
                         totalInserted += batchInserted
 
-                        statement.clearBatch()  // ✅ Good practice: clear after execution
+                        statement.clearBatch()
 
-                        // Log progress every batch
                         appLogger.info("Batch ${batchIndex + 1}: Inserted $batchInserted IPs (Total: $totalInserted/${ips.size})")
                     }
                 }
 
-                connection.commit()  // ✅ Commit transaction
-                appLogger.info("✅ Successfully inserted $totalInserted IP addresses")
+                connection.commit()
+                appLogger.info("Successfully inserted $totalInserted IP addresses")
 
             } catch (e: Exception) {
-                connection.rollback()  // ✅ Rollback on error
-                appLogger.error("❌ Failed to insert IPs, rolled back. Error: ${e.message}")
+                connection.rollback()
+                appLogger.error("Failed to insert IPs, rolled back. Error: ${e.message}")
                 throw e  // Re-throw to let caller handle
             }
         }

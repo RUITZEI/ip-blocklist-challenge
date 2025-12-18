@@ -4,25 +4,23 @@ import com.ruitzei.logger.AppLogger
 import com.ruitzei.real.metadata.MetadataManager
 import com.ruitzei.real.metadata.MetadataStatus
 import com.ruitzei.real.metadata.SyncMetadata
-import com.ruitzei.real.storage.BlocklistStorage
+import com.ruitzei.real.service.BlocklistSyncServiceImpl
+import com.ruitzei.real.storage.BlocklistRepository
 import io.mockk.*
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.test.assertNull
 
 class BlocklistRepositoryImplTest {
 
     private val blocklistClient = mockk<BlocklistClient>()
     private val metadataManager = mockk<MetadataManager>()
-    private val storage = mockk<BlocklistStorage>()
+    private val repository = mockk<BlocklistRepository>()
     private val appLogger = mockk<AppLogger>(relaxed = true)
 
-    private val repository = BlocklistRepositoryImpl(
+    private val syncService = BlocklistSyncServiceImpl(
         blocklistClient = blocklistClient,
+        repository = repository,
         metadataManager = metadataManager,
-        storage = storage,
         appLogger = appLogger
     )
 
@@ -32,7 +30,7 @@ class BlocklistRepositoryImplTest {
         coEvery { blocklistClient.fetchBlockListETag() } returns ""
         coEvery { metadataManager.recordSyncFailure() } just Runs
 
-        repository.test()
+        syncService()
 
         coVerify { metadataManager.recordSyncFailure() }
         coVerify(exactly = 0) { blocklistClient.fetchBlockList() }
@@ -47,14 +45,14 @@ class BlocklistRepositoryImplTest {
         coEvery { blocklistClient.fetchBlockListETag() } returns remoteEtag
         coEvery { metadataManager.recordSyncStart(null) } just Runs
         coEvery { blocklistClient.fetchBlockList() } returns ips
-        coEvery { storage.store(ips) } just Runs
+        coEvery { repository.store(ips) } just Runs
         coEvery { metadataManager.recordSyncSuccess(remoteEtag) } just Runs
 
-        repository.test()
+        syncService()
 
         coVerify { metadataManager.recordSyncStart(null) }
         coVerify { blocklistClient.fetchBlockList() }
-        coVerify { storage.store(ips) }
+        coVerify { repository.store(ips) }
         coVerify { metadataManager.recordSyncSuccess(remoteEtag) }
     }
 
@@ -69,7 +67,7 @@ class BlocklistRepositoryImplTest {
         coEvery { blocklistClient.fetchBlockListETag() } returns matchingEtag
         coEvery { metadataManager.recordEtagMatch() } just Runs
 
-        repository.test()
+        syncService()
 
         coVerify { metadataManager.recordEtagMatch() }
         coVerify(exactly = 0) { blocklistClient.fetchBlockList() }
@@ -88,49 +86,14 @@ class BlocklistRepositoryImplTest {
         coEvery { blocklistClient.fetchBlockListETag() } returns newEtag
         coEvery { metadataManager.recordSyncStart(newEtag) } just Runs
         coEvery { blocklistClient.fetchBlockList() } returns ips
-        coEvery { storage.store(ips) } just Runs
+        coEvery { repository.store(ips) } just Runs
         coEvery { metadataManager.recordSyncSuccess(newEtag) } just Runs
 
-        repository.test()
+        syncService()
 
         coVerify { metadataManager.recordSyncStart(newEtag) }
-        coVerify { storage.store(ips) }
+        coVerify { repository.store(ips) }
         coVerify { metadataManager.recordSyncSuccess(newEtag) }
     }
 
-    @Test
-    fun `isBlocked initializes cache on first call`() {
-        val storedIps = setOf("1.2.3.4", "5.6.7.8")
-
-        every { storage.isCacheInitialized() } returns false
-        every { storage.getAll() } returns storedIps
-        every { storage.initializeCache(storedIps) } just Runs
-        every { storage.isCacheEmpty() } returns false
-        every { storage.isBlocked("1.2.3.4") } returns true
-
-        val result = repository.isBlocked("1.2.3.4")
-
-        assertEquals(result, true)
-        verify { storage.initializeCache(storedIps) }
-    }
-
-    @Test
-    fun `isBlocked returns result from cache when initialized`() {
-        every { storage.isCacheInitialized() } returns true
-        every { storage.isCacheEmpty() } returns false
-        every { storage.isBlocked("8.8.8.8") } returns false
-
-        val result = repository.isBlocked("8.8.8.8")
-
-        assertEquals(false, result)
-        verify(exactly = 0) { storage.getAll() }
-    }
-
-    @Test
-    fun `isBlocked returns null when cache is empty`() {
-        every { storage.isCacheInitialized() } returns true
-        every { storage.isCacheEmpty() } returns true
-
-        assertNull(repository.isBlocked("1.2.3.4"))
-    }
 }

@@ -1,18 +1,13 @@
 package com.ruitzei
 
 import com.ruitzei.logger.AppLogger
-import com.ruitzei.real.BlockListRepository
 import com.ruitzei.real.Konstants
-import com.ruitzei.real.SyncMetadataDao
-import com.ruitzei.real.blocklist.BlocklistDao
-import com.ruitzei.real.metadata.MetadataStatus
 import io.ktor.client.HttpClient
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import org.koin.ktor.ext.inject
-import java.time.Instant
 
 fun Application.configureRouting() {
     val logger: AppLogger by inject()

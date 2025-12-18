@@ -1,7 +1,7 @@
 package com.ruitzei
 
 import com.ruitzei.logger.AppLogger
-import com.ruitzei.real.BlockListRepository
+import com.ruitzei.real.service.BlocklistSyncService
 import com.ruitzei.real.service.SanityCheckerService
 import io.ktor.server.application.*
 import kotlinx.coroutines.*
@@ -12,23 +12,21 @@ import kotlin.time.Duration.Companion.minutes
  * Configure scheduled background tasks
  */
 fun Application.configureScheduledTasks() {
-    val repository: BlockListRepository by inject()
+    val blocklistSyncService: BlocklistSyncService by inject()
     val sanityCheckerService: SanityCheckerService by inject()
     val logger: AppLogger by inject()
     val config: AppConfig by inject()
 
-    // Subscribe to application lifecycle
     monitor.subscribe(ApplicationStarted) {
-        logger.info("🚀 Application started - scheduling background tasks")
+        logger.info("Application started - scheduling background tasks")
 
-        // Launch the periodic task in a coroutine
-        CoroutineScope(Dispatchers.Default + SupervisorJob()).launch {
-            runBlocklistSync(repository, logger, sanityCheckerService, config)
+        launch {
+            runBlocklistSync(blocklistSyncService, logger, sanityCheckerService, config)
         }
     }
 
     monitor.subscribe(ApplicationStopped) {
-        logger.info("🛑 Application stopping - background tasks will be cancelled")
+        logger.info("Application stopping - background tasks will be cancelled")
     }
 }
 
@@ -36,7 +34,7 @@ fun Application.configureScheduledTasks() {
  * Runs the blocklist sync periodically
  */
 private suspend fun runBlocklistSync(
-    repository: BlockListRepository,
+    blocklistSyncService: BlocklistSyncService,
     logger: AppLogger,
     sanityCheckerService: SanityCheckerService,
     config: AppConfig
@@ -45,17 +43,25 @@ private suspend fun runBlocklistSync(
 
     while (true) {
         try {
-            logger.info("⏰ Running scheduled blocklist sync...")
-            repository.test()
-            logger.info("✅ Scheduled blocklist sync completed")
-            logger.info("⏰ Starting Sanity Check")
-            sanityCheckerService.check()
-            logger.info("✅ Sanity check completed")
+            logger.info("Running scheduled blocklist sync...")
+            blocklistSyncService()
+            logger.info("Scheduled blocklist sync completed")
         } catch (e: CancellationException) {
             logger.info("Scheduled task cancelled")
-            throw e // Re-throw to properly cancel the coroutine
+            throw e
         } catch (e: Exception) {
-            logger.error("❌ Scheduled blocklist sync failed: ${e.message}", e)
+            logger.error("Scheduled blocklist sync failed: ${e.message}", e)
+        }
+
+        try {
+            logger.info("Starting Sanity Check")
+            sanityCheckerService()
+            logger.info("Sanity check completed")
+        } catch (e: CancellationException) {
+            logger.info("Sanity check task cancelled")
+            throw e
+        } catch (e: Exception) {
+            logger.error("Sanity check sync failed: ${e.message}", e)
         }
 
         delay(config.sync.intervalMinutes.minutes)

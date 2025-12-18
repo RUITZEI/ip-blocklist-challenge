@@ -1,15 +1,15 @@
 package com.ruitzei.real.service
 
-import com.ruitzei.real.BlockListRepository
+import com.ruitzei.real.storage.BlocklistRepository
 
 fun interface IpCheckerService {
-    fun isBlocked(ip: String): Boolean?
+    operator fun invoke(ip: String): Boolean?
 }
 
 class IpCheckerServiceImpl(
-    private val blockListRepository: BlockListRepository
+    private val blockListRepository: BlocklistRepository
 ) : IpCheckerService {
-    override fun isBlocked(ip: String): Boolean? {
+    override operator fun invoke(ip: String): Boolean? {
         return blockListRepository.isBlocked(ip)
     }
 }

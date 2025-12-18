@@ -16,7 +16,7 @@ fun Application.blockListCheckerRouting() {
             val isValidIP = ip?.isValidIPv4()
 
             if (isValidIP == true) {
-                ipCheckerService.isBlocked(ip)?.let {
+                ipCheckerService(ip)?.let {
                     call.respondText(it.toString())
                 } ?: run {
                     call.respond(HttpStatusCode.ServiceUnavailable)

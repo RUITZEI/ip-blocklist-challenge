@@ -19,7 +19,7 @@ class BlocklistCheckerEndpointTest {
     @Test
     fun `GET checker with blocked IP returns true`() = testApplication {
         val mockIpCheckerService = mockk<IpCheckerService>()
-        every { mockIpCheckerService.isBlocked("1.2.3.4") } returns true
+        every { mockIpCheckerService("1.2.3.4") } returns true
 
         application {
             install(Koin) {
@@ -35,13 +35,13 @@ class BlocklistCheckerEndpointTest {
 
         assertEquals(HttpStatusCode.OK, response.status)
         assertEquals("true", response.bodyAsText())
-        verify { mockIpCheckerService.isBlocked("1.2.3.4") }
+        verify { mockIpCheckerService("1.2.3.4") }
     }
 
     @Test
     fun `GET checker with non-blocked IP returns false`() = testApplication {
         val mockIpCheckerService = mockk<IpCheckerService>()
-        every { mockIpCheckerService.isBlocked("8.8.8.8") } returns false
+        every { mockIpCheckerService("8.8.8.8") } returns false
 
         application {
             install(Koin) {
@@ -77,7 +77,7 @@ class BlocklistCheckerEndpointTest {
 
         assertEquals(HttpStatusCode.BadRequest, response.status)
         // Verify service was never called for invalid IP
-        verify(exactly = 0) { mockIpCheckerService.isBlocked(any()) }
+        verify(exactly = 0) { mockIpCheckerService(any()) }
     }
 
     @Test
@@ -103,7 +103,7 @@ class BlocklistCheckerEndpointTest {
     @Test
     fun `GET checker returns ServiceUnavailable when service returns null`() = testApplication {
         val mockIpCheckerService = mockk<IpCheckerService>()
-        every { mockIpCheckerService.isBlocked("1.2.3.4") } returns null
+        every { mockIpCheckerService("1.2.3.4") } returns null
 
         application {
             install(Koin) {
@@ -123,7 +123,7 @@ class BlocklistCheckerEndpointTest {
     @Test
     fun `GET checker with boundary IP 0-0-0-0 is valid`() = testApplication {
         val mockIpCheckerService = mockk<IpCheckerService>()
-        every { mockIpCheckerService.isBlocked("0.0.0.0") } returns false
+        every { mockIpCheckerService("0.0.0.0") } returns false
 
         application {
             install(Koin) {
@@ -143,7 +143,7 @@ class BlocklistCheckerEndpointTest {
     @Test
     fun `GET checker with boundary IP 255-255-255-255 is valid`() = testApplication {
         val mockIpCheckerService = mockk<IpCheckerService>()
-        every { mockIpCheckerService.isBlocked("255.255.255.255") } returns false
+        every { mockIpCheckerService("255.255.255.255") } returns false
 
         application {
             install(Koin) {

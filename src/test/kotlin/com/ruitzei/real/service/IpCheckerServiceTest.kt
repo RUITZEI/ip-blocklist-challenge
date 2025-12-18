@@ -1,35 +1,34 @@
 package com.ruitzei.real.service
 
-import com.ruitzei.real.BlockListRepository
+import com.ruitzei.real.storage.BlocklistRepository
 import io.mockk.*
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 
 class IpCheckerServiceTest {
 
-    private val blockListRepository = mockk<BlockListRepository>()
-    private val service = IpCheckerServiceImpl(blockListRepository)
+    private val blocklistRepository = mockk<BlocklistRepository>()
+    private val service = IpCheckerServiceImpl(blocklistRepository)
 
     @Test
-    fun `isBlocked returns true when repository says IP is blocked`() {
+    fun `invoke returns true when repository says IP is blocked`() {
         val blockedIp = "1.2.3.4"
-        every { blockListRepository.isBlocked(blockedIp) } returns true
+        every { blocklistRepository.isBlocked(blockedIp) } returns true
 
-        val result = service.isBlocked(blockedIp)
+        val result = service(blockedIp)
 
         assertEquals(result, true)
-        verify { blockListRepository.isBlocked(blockedIp) }
+        verify { blocklistRepository.isBlocked(blockedIp) }
     }
 
     @Test
-    fun `isBlocked returns false when repository says IP is not blocked`() {
+    fun `invoke returns false when repository says IP is not blocked`() {
         val safeIp = "8.8.8.8"
-        every { blockListRepository.isBlocked(safeIp) } returns false
+        every { blocklistRepository.isBlocked(safeIp) } returns false
 
-        val result = service.isBlocked(safeIp)
+        val result = service(safeIp)
 
         assertEquals(result, false)
-        verify { blockListRepository.isBlocked(safeIp) }
+        verify { blocklistRepository.isBlocked(safeIp) }
     }
 }
