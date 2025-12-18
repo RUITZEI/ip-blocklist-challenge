@@ -1,8 +1,6 @@
-package com.ruitzei.real.metadata
+package com.ruitzei.real.syncMetadata
 
-import com.ruitzei.real.SyncMetadataDao
-
-interface MetadataManager {
+interface SyncMetadataManager {
     suspend fun getCurrentMetadata(): SyncMetadata?
     suspend fun recordSyncStart(etag: String?)
     suspend fun recordSyncSuccess(etag: String)
@@ -11,12 +9,12 @@ interface MetadataManager {
     suspend fun markAsExpired()
 }
 
-class MetadataManagerImpl(
+class SyncMetadataManagerImpl(
     private val metadataDao: SyncMetadataDao
-) : MetadataManager {
+) : SyncMetadataManager {
 
     override suspend fun getCurrentMetadata(): SyncMetadata? {
-        return metadataDao.getIpsumMetadata()
+        return metadataDao.getSyncMetadata()
     }
 
     override suspend fun recordSyncStart(etag: String?) {
@@ -30,7 +28,7 @@ class MetadataManagerImpl(
     }
 
     override suspend fun recordSyncFailure() {
-        val current = metadataDao.getIpsumMetadata() ?: SyncMetadata()
+        val current = metadataDao.getSyncMetadata() ?: SyncMetadata()
         metadataDao.processFailure(current)
     }
 

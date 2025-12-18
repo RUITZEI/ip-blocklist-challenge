@@ -24,6 +24,5 @@ COPY --from=builder /app/build/libs/*-all.jar /app/app.jar
 
 EXPOSE 8080
 ENV PORT=8080
-ENV KTOR_DATABASE_EMBEDDED=false
 
 CMD ["java", "-jar", "/app/app.jar"]

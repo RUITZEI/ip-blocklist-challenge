@@ -2,20 +2,19 @@ package com.ruitzei
 
 import com.ruitzei.logger.AppLogger
 import com.ruitzei.logger.CustomerLogger
-import com.ruitzei.real.*
+import com.ruitzei.real.BlockListCacheImpl
+import com.ruitzei.real.BlocklistCache
+import com.ruitzei.real.BlocklistClient
+import com.ruitzei.real.BlocklistClientImpl
 import com.ruitzei.real.blocklist.BlocklistDao
 import com.ruitzei.real.blocklist.BlocklistDaoImpl
-import com.ruitzei.real.metadata.MetadataManager
-import com.ruitzei.real.metadata.MetadataManagerImpl
-import com.ruitzei.real.metadata.SyncMetadataDaoImpl
-import com.ruitzei.real.service.BlocklistSyncService
-import com.ruitzei.real.service.BlocklistSyncServiceImpl
-import com.ruitzei.real.service.IpCheckerService
-import com.ruitzei.real.service.IpCheckerServiceImpl
-import com.ruitzei.real.service.SanityCheckerService
-import com.ruitzei.real.service.SanityCheckerServiceImpl
-import com.ruitzei.real.storage.BlocklistRepository
-import com.ruitzei.real.storage.BlocklistRepositoryImpl
+import com.ruitzei.real.service.*
+import com.ruitzei.real.repository.BlocklistRepository
+import com.ruitzei.real.repository.BlocklistRepositoryImpl
+import com.ruitzei.real.syncMetadata.SyncMetadataManager
+import com.ruitzei.real.syncMetadata.SyncMetadataManagerImpl
+import com.ruitzei.real.syncMetadata.SyncMetadataDao
+import com.ruitzei.real.syncMetadata.SyncMetadataDaoImpl
 import io.ktor.client.*
 import io.ktor.server.application.*
 import org.koin.dsl.module
@@ -52,8 +51,8 @@ fun Application.configureFrameworks() {
             single<BlocklistCache> {
                 BlockListCacheImpl()
             }
-            single<MetadataManager> {
-                MetadataManagerImpl(get())
+            single<SyncMetadataManager> {
+                SyncMetadataManagerImpl(get())
             }
 
             single<BlocklistRepository> {

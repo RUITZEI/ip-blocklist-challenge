@@ -1,8 +1,6 @@
 package com.ruitzei
 
 import com.ruitzei.logger.AppLogger
-import com.ruitzei.real.Konstants
-import io.ktor.client.HttpClient
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.response.*
@@ -11,17 +9,8 @@ import org.koin.ktor.ext.inject
 
 fun Application.configureRouting() {
     val logger: AppLogger by inject()
-    val httpClient: HttpClient by inject()
-    val config: AppConfig by inject()
 
     routing {
-        get("/") {
-            val response = httpClient.fetchETagWithRetry(Konstants.FILE_URL, config.http.retry)
-            logger.info("Response is ${response.orEmpty()}")
-
-            call.respondText("Hello World!")
-        }
-
         get("/probanding") {
             logger.info("LOGEANDOOOOO")
             call.respond(mapOf("hello" to "world"))

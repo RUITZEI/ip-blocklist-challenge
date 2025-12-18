@@ -1,11 +1,11 @@
 package com.ruitzei.real
 
 import com.ruitzei.logger.AppLogger
-import com.ruitzei.real.metadata.MetadataManager
-import com.ruitzei.real.metadata.MetadataStatus
-import com.ruitzei.real.metadata.SyncMetadata
+import com.ruitzei.real.syncMetadata.SyncMetadataManager
 import com.ruitzei.real.service.BlocklistSyncServiceImpl
-import com.ruitzei.real.storage.BlocklistRepository
+import com.ruitzei.real.repository.BlocklistRepository
+import com.ruitzei.real.syncMetadata.MetadataStatus
+import com.ruitzei.real.syncMetadata.SyncMetadata
 import io.mockk.*
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -13,26 +13,26 @@ import kotlin.test.Test
 class BlocklistRepositoryImplTest {
 
     private val blocklistClient = mockk<BlocklistClient>()
-    private val metadataManager = mockk<MetadataManager>()
+    private val syncMetadataManager = mockk<SyncMetadataManager>()
     private val repository = mockk<BlocklistRepository>()
     private val appLogger = mockk<AppLogger>(relaxed = true)
 
     private val syncService = BlocklistSyncServiceImpl(
         blocklistClient = blocklistClient,
         repository = repository,
-        metadataManager = metadataManager,
+        syncMetadataManager = syncMetadataManager,
         appLogger = appLogger
     )
 
     @Test
     fun `test records failure when remote etag is empty`() = runTest {
-        coEvery { metadataManager.getCurrentMetadata() } returns SyncMetadata(status = MetadataStatus.SUCCESS)
+        coEvery { syncMetadataManager.getCurrentMetadata() } returns SyncMetadata(status = MetadataStatus.SUCCESS)
         coEvery { blocklistClient.fetchBlockListETag() } returns ""
-        coEvery { metadataManager.recordSyncFailure() } just Runs
+        coEvery { syncMetadataManager.recordSyncFailure() } just Runs
 
         syncService()
 
-        coVerify { metadataManager.recordSyncFailure() }
+        coVerify { syncMetadataManager.recordSyncFailure() }
         coVerify(exactly = 0) { blocklistClient.fetchBlockList() }
     }
 
@@ -41,35 +41,35 @@ class BlocklistRepositoryImplTest {
         val remoteEtag = "abc123"
         val ips = listOf("1.2.3.4", "5.6.7.8")
 
-        coEvery { metadataManager.getCurrentMetadata() } returns SyncMetadata(status = MetadataStatus.NEVER_RUN)
+        coEvery { syncMetadataManager.getCurrentMetadata() } returns SyncMetadata(status = MetadataStatus.NEVER_RUN)
         coEvery { blocklistClient.fetchBlockListETag() } returns remoteEtag
-        coEvery { metadataManager.recordSyncStart(null) } just Runs
+        coEvery { syncMetadataManager.recordSyncStart(null) } just Runs
         coEvery { blocklistClient.fetchBlockList() } returns ips
         coEvery { repository.store(ips) } just Runs
-        coEvery { metadataManager.recordSyncSuccess(remoteEtag) } just Runs
+        coEvery { syncMetadataManager.recordSyncSuccess(remoteEtag) } just Runs
 
         syncService()
 
-        coVerify { metadataManager.recordSyncStart(null) }
+        coVerify { syncMetadataManager.recordSyncStart(null) }
         coVerify { blocklistClient.fetchBlockList() }
         coVerify { repository.store(ips) }
-        coVerify { metadataManager.recordSyncSuccess(remoteEtag) }
+        coVerify { syncMetadataManager.recordSyncSuccess(remoteEtag) }
     }
 
     @Test
     fun `test skips sync when etag matches`() = runTest {
         val matchingEtag = "same-etag"
 
-        coEvery { metadataManager.getCurrentMetadata() } returns SyncMetadata(
+        coEvery { syncMetadataManager.getCurrentMetadata() } returns SyncMetadata(
             status = MetadataStatus.SUCCESS,
             eTag = matchingEtag
         )
         coEvery { blocklistClient.fetchBlockListETag() } returns matchingEtag
-        coEvery { metadataManager.recordEtagMatch() } just Runs
+        coEvery { syncMetadataManager.recordEtagMatch() } just Runs
 
         syncService()
 
-        coVerify { metadataManager.recordEtagMatch() }
+        coVerify { syncMetadataManager.recordEtagMatch() }
         coVerify(exactly = 0) { blocklistClient.fetchBlockList() }
     }
 
@@ -79,21 +79,21 @@ class BlocklistRepositoryImplTest {
         val newEtag = "new-etag"
         val ips = listOf("192.168.1.1")
 
-        coEvery { metadataManager.getCurrentMetadata() } returns SyncMetadata(
+        coEvery { syncMetadataManager.getCurrentMetadata() } returns SyncMetadata(
             status = MetadataStatus.SUCCESS,
             eTag = storedEtag
         )
         coEvery { blocklistClient.fetchBlockListETag() } returns newEtag
-        coEvery { metadataManager.recordSyncStart(newEtag) } just Runs
+        coEvery { syncMetadataManager.recordSyncStart(newEtag) } just Runs
         coEvery { blocklistClient.fetchBlockList() } returns ips
         coEvery { repository.store(ips) } just Runs
-        coEvery { metadataManager.recordSyncSuccess(newEtag) } just Runs
+        coEvery { syncMetadataManager.recordSyncSuccess(newEtag) } just Runs
 
         syncService()
 
-        coVerify { metadataManager.recordSyncStart(newEtag) }
+        coVerify { syncMetadataManager.recordSyncStart(newEtag) }
         coVerify { repository.store(ips) }
-        coVerify { metadataManager.recordSyncSuccess(newEtag) }
+        coVerify { syncMetadataManager.recordSyncSuccess(newEtag) }
     }
 
 }

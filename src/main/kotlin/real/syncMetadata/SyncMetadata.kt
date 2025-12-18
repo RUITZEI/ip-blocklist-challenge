@@ -1,4 +1,4 @@
-package com.ruitzei.real.metadata
+package com.ruitzei.real.syncMetadata
 
 import java.time.Instant
 

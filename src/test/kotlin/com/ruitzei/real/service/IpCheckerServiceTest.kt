@@ -1,6 +1,6 @@
 package com.ruitzei.real.service
 
-import com.ruitzei.real.storage.BlocklistRepository
+import com.ruitzei.real.repository.BlocklistRepository
 import io.mockk.*
 import kotlin.test.Test
 import kotlin.test.assertEquals

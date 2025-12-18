@@ -1,12 +1,20 @@
-package com.ruitzei.real.metadata
+package com.ruitzei.real.syncMetadata
 
 import com.ruitzei.logger.AppLogger
-import com.ruitzei.real.SyncMetadataDao
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.sql.Timestamp
 import java.time.Instant
 import javax.sql.DataSource
+
+interface SyncMetadataDao {
+    suspend fun getSyncMetadata(): SyncMetadata?
+    suspend fun processSyncedAtUpdate()
+    suspend fun processInProgress(metadata: SyncMetadata)
+    suspend fun processSuccess(etag: String)
+    suspend fun processFailure(metadata: SyncMetadata)
+    suspend fun processExpired()
+}
 
 class SyncMetadataDaoImpl(
     private val dataSource: DataSource,
@@ -16,7 +24,6 @@ class SyncMetadataDaoImpl(
         appLogger.info("Initializing SyncMetadata DB...")
         dataSource.connection.use { connection ->
             connection.createStatement().use { statement ->
-                // TODO: should this be a transaction?
                 statement.executeUpdate(CREATE_TABLE)
                 statement.execute(INSERT_FIRST)
                 statement.executeUpdate(MIGRATION1)
@@ -26,8 +33,7 @@ class SyncMetadataDaoImpl(
     }
 
     // Get current metadata from database
-    override suspend fun getIpsumMetadata(): SyncMetadata? = withContext(Dispatchers.IO) {
-        appLogger.info("Get ipsum called...")
+    override suspend fun getSyncMetadata(): SyncMetadata? = withContext(Dispatchers.IO) {
         dataSource.connection.use { connection ->
             connection.prepareStatement(GET_ELEMENT).use { statement ->
                 statement.executeQuery().use { resultSet ->
@@ -119,10 +125,10 @@ class SyncMetadataDaoImpl(
     companion object {
         private const val CREATE_TABLE = """
             CREATE TABLE IF NOT EXISTS sync_metadata (
-                id INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),  -- Ensures single row
-                etag VARCHAR(255),                                 -- GitHub's ETag header
+                id INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+                etag VARCHAR(255),
                 updated_at TIMESTAMP WITH TIME ZONE,
-                status VARCHAR(20) DEFAULT 'NEVER_RUN'              -- SUCCESS, FAILED, IN_PROGRESS
+                status VARCHAR(20) DEFAULT 'NEVER_RUN'
             );
         """
 

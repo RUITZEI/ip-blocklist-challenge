@@ -1,4 +1,4 @@
-package com.ruitzei.real.storage
+package com.ruitzei.real.repository
 
 import com.ruitzei.logger.AppLogger
 import com.ruitzei.real.BlocklistCache

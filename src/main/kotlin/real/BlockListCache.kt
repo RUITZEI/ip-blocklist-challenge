@@ -2,6 +2,14 @@ package com.ruitzei.real
 
 import java.util.concurrent.atomic.AtomicReference
 
+interface BlocklistCache {
+    fun initCache(ips: HashSet<String>)
+    fun isInitialized(): Boolean
+    fun isEmpty(): Boolean
+    fun clearCache(): Boolean
+    fun isIpBlocked(ip: String): Boolean
+}
+
 class BlockListCacheImpl : BlocklistCache {
     private val cache = AtomicReference<Set<String>?>(null)
 

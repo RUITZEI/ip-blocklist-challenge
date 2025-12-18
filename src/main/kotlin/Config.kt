@@ -45,7 +45,6 @@ data class RetryConfig(
  * Database configuration
  */
 data class DatabaseConfig(
-    val embedded: Boolean,
     val url: String,
     val user: String,
     val password: String,
@@ -129,9 +128,6 @@ fun Application.loadConfig(): AppConfig {
             )
         ),
         database = DatabaseConfig(
-            embedded = getEnvBoolean("KTOR_DATABASE_EMBEDDED")
-                ?: config.propertyOrNull("database.embedded")?.getString()?.toBoolean()
-                ?: false,
             url = getEnv("KTOR_POSTGRES_URL")
                 ?: config.propertyOrNull("postgres.url")?.getString()
                 ?: "jdbc:postgresql://localhost/default",
@@ -187,7 +183,6 @@ fun Application.loadConfig(): AppConfig {
     )
 }
 
-// Helper functions for environment variable loading
 private fun getEnv(name: String): String? = System.getenv(name)
 
 private fun getEnvInt(name: String): Int? = System.getenv(name)?.toIntOrNull()
@@ -195,5 +190,3 @@ private fun getEnvInt(name: String): Int? = System.getenv(name)?.toIntOrNull()
 private fun getEnvLong(name: String): Long? = System.getenv(name)?.toLongOrNull()
 
 private fun getEnvDouble(name: String): Double? = System.getenv(name)?.toDoubleOrNull()
-
-private fun getEnvBoolean(name: String): Boolean? = System.getenv(name)?.toBoolean()

@@ -2,7 +2,6 @@ package com.ruitzei
 
 import com.ruitzei.real.presentation.blockListCheckerRouting
 import io.ktor.server.application.*
-import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.*
 
 fun main(args: Array<String>) {
@@ -12,7 +11,7 @@ fun main(args: Array<String>) {
 fun Application.module() {
     configureFrameworks()
     configureDatabases()
-    configureScheduledTasks()  // Start background tasks
+    configureScheduledTasks()
     configureRouting()
     blockListCheckerRouting()
 }

@@ -28,7 +28,6 @@ services:
       KTOR_POSTGRES_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
       KTOR_POSTGRES_USER: ${POSTGRES_USER}
       KTOR_POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      KTOR_DATABASE_EMBEDDED: ${KTOR_DATABASE_EMBEDDED}
     ports:
       - "8080:8080"
     networks:

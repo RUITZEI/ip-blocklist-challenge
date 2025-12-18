@@ -2,10 +2,10 @@ package com.ruitzei.real.service
 
 import com.ruitzei.AppConfig
 import com.ruitzei.logger.AppLogger
-import com.ruitzei.real.metadata.MetadataManager
-import com.ruitzei.real.metadata.MetadataStatus
-import com.ruitzei.real.metadata.SyncMetadata
-import com.ruitzei.real.storage.BlocklistRepository
+import com.ruitzei.real.syncMetadata.SyncMetadataManager
+import com.ruitzei.real.repository.BlocklistRepository
+import com.ruitzei.real.syncMetadata.MetadataStatus
+import com.ruitzei.real.syncMetadata.SyncMetadata
 import java.time.Duration
 import java.time.Instant
 
@@ -14,25 +14,25 @@ interface SanityCheckerService {
 }
 
 class SanityCheckerServiceImpl(
-    private val metadataManager: MetadataManager,
+    private val syncMetadataManager: SyncMetadataManager,
     private val repository: BlocklistRepository,
     private val appLogger: AppLogger,
     private val config: AppConfig
 ) : SanityCheckerService {
 
     override suspend operator fun invoke() {
-        val metadata = metadataManager.getCurrentMetadata()
+        val metadata = syncMetadataManager.getCurrentMetadata()
 
         if (shouldInvalidateData(metadata)) {
             repository.clearBlocklist()
-            metadataManager.markAsExpired()
+            syncMetadataManager.markAsExpired()
             appLogger.info("Blocklist data invalidated.")
         }
     }
 
     private fun shouldInvalidateData(metadata: SyncMetadata?): Boolean {
         if (metadata == null || metadata.status == MetadataStatus.NEVER_RUN) {
-            return false  // First run, no cache to clear yet
+            return false
         }
 
         if (metadata.status == MetadataStatus.EXPIRED) {
