@@ -22,13 +22,13 @@ class BlocklistClientImpl(
     private val httpClient: HttpClient,
     private val config: AppConfig
 ) : BlocklistClient {
-    override suspend fun fetchBlockListETag(): String = withContext(Dispatchers.IO) {
+    override suspend fun fetchBlockListETag(): String {
         val content = httpClient.fetchETagWithRetry(config.blocklist.url, config.http.retry)
 
-        content.orEmpty()
+        return content.orEmpty()
     }
 
-    override suspend fun fetchBlockList(): List<String> = withContext(Dispatchers.IO) {
+    override suspend fun fetchBlockList(): List<String> {
         val content = httpClient.downloadWithRetry(config.blocklist.url, config.http.retry)
 
         val ips = content.lineSequence()
@@ -37,7 +37,7 @@ class BlocklistClientImpl(
             .map { it.split("\t").first() }
             .toList()
 
-        ips
+        return ips
     }
 
     suspend fun HttpClient.fetchETagWithRetry(url: String, retryConfig: RetryConfig): String? {

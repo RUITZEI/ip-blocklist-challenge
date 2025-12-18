@@ -1,7 +1,7 @@
 package com.ruitzei.blocklist.data.dao
 
-import com.ruitzei.blocklist.data.model.SyncMetadata
 import com.ruitzei.blocklist.data.model.MetadataStatus
+import com.ruitzei.blocklist.data.model.SyncMetadata
 import com.ruitzei.logger.AppLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -57,7 +57,7 @@ class SyncMetadataDaoImpl(
         }
     }
 
-    override suspend fun processSyncedAtUpdate() {
+    override suspend fun processSyncedAtUpdate(): Unit = withContext(Dispatchers.IO) {
         val now = Instant.now()
 
         dataSource.connection.use { connection ->
@@ -70,7 +70,7 @@ class SyncMetadataDaoImpl(
         }
     }
 
-    override suspend fun processInProgress(metadata: SyncMetadata) {
+    override suspend fun processInProgress(metadata: SyncMetadata): Unit = withContext(Dispatchers.IO) {
         val now = Instant.now()
 
         dataSource.connection.use { connection ->
@@ -83,7 +83,7 @@ class SyncMetadataDaoImpl(
         }
     }
 
-    override suspend fun processSuccess(etag: String) {
+    override suspend fun processSuccess(etag: String): Unit = withContext(Dispatchers.IO) {
         val now = Instant.now()
 
         dataSource.connection.use { connection ->
@@ -98,7 +98,7 @@ class SyncMetadataDaoImpl(
         }
     }
 
-    override suspend fun processFailure(metadata: SyncMetadata) {
+    override suspend fun processFailure(metadata: SyncMetadata): Unit = withContext(Dispatchers.IO) {
         val now = Instant.now()
 
         dataSource.connection.use { connection ->
@@ -112,7 +112,7 @@ class SyncMetadataDaoImpl(
         }
     }
 
-    override suspend fun processExpired() {
+    override suspend fun processExpired(): Unit = withContext(Dispatchers.IO) {
         val now = Instant.now()
 
         dataSource.connection.use { connection ->

@@ -18,12 +18,12 @@ class BlocklistSyncServiceImpl(
     private val syncMetadataManager: SyncMetadataManager,
     private val appLogger: AppLogger
 ) : BlocklistSyncService {
-    override suspend fun invoke(): Unit = withContext(Dispatchers.IO) {
+    override suspend fun invoke() {
         val storedMetadata = syncMetadataManager.getCurrentMetadata()
 
         if (storedMetadata == null) {
             appLogger.error("Corrupted state. Null stored metadata")
-            return@withContext
+            return
         }
 
         val remoteETag = blocklistClient.fetchBlockListETag()

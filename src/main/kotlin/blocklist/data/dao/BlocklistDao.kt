@@ -26,30 +26,26 @@ class BlocklistDaoImpl(
         }
     }
 
-    override suspend fun dropTable() {
-        withContext(Dispatchers.IO) {
-            dataSource.connection.use { connection ->
-                connection.createStatement().use { statement ->
-                    statement.executeUpdate(TRUNCATE_TABLE)
-                }
+    override suspend fun dropTable(): Unit = withContext(Dispatchers.IO) {
+        dataSource.connection.use { connection ->
+            connection.createStatement().use { statement ->
+                statement.executeUpdate(TRUNCATE_TABLE)
             }
         }
     }
 
 
-    override suspend fun storeItems(ips: List<String>) {
+    override suspend fun storeItems(ips: List<String>): Unit = withContext(Dispatchers.IO) {
         dataSource.connection.use { connection ->
             connection.autoCommit = false
             var totalInserted = 0
 
             try {
-                // First truncate the table
                 connection.createStatement().use { statement ->
                     statement.executeUpdate(TRUNCATE_TABLE)
                 }
                 appLogger.info("Truncated blocklist table")
 
-                // Batch insert
                 connection.prepareStatement(INSERT_IPS).use { statement ->
                     ips.chunked(10_000).forEachIndexed { batchIndex, batch ->
                         batch.forEach { ip ->

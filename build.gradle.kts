@@ -17,7 +17,6 @@ kotlin {
 
 ktor {
     docker {
-        // Specify JRE 22 to match your project's target compatibility
         jreVersion.set(JavaVersion.VERSION_22)
     }
 }
