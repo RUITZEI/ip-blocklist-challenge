@@ -24,15 +24,15 @@ https://muun-challenge-test-production.up.railway.app/checker/2.57.121.112
 
 Since blocklisted IP detection may be critical to the business, we prioritize data freshness over availability. Two background services ensure our data stays current:
 
-[BlocklistSyncService.kt](src/main/kotlin/blocklist/service/BlocklistSyncService.kt)**BlocklistSyncService**
+[BlocklistSyncService.kt](src/main/kotlin/blocklist/service/BlocklistSyncService.kt)
 - Checks the blocklist every 15 minutes (configurable) using ETag validation.
 - Only downloads the full list when changes are detected.
 - Updates both the database and in-memory cache atomically.
 
-[SanityCheckerService.kt](src/main/kotlin/blocklist/service/SanityCheckerService.kt)**SanityCheckerService**
+[SanityCheckerService.kt](src/main/kotlin/blocklist/service/SanityCheckerService.kt)
 - Monitors the health of our upstream data source.
 - Tracks consecutive sync failures and invalidates our cache after reaching a threshold.
-- **Why this matters**: If GitHub is down or the blocklist becomes unavailable for an extended period, our cached may get outdated. Rather than silently serving outdated threat intelligence that could miss newly-blocked malicious IPs, we explicitly fail and return `null`—alerting consumers that our data reliability has degraded.
+- **Why this matters**: If GitHub is down or the blocklist becomes unavailable for an extended period, our cached may get outdated. Rather than silently serving outdated threat intelligence that could miss newly-blocked malicious IPs, we explicitly fail and return `null`, alerting consumers that our data reliability has degraded.
 
 ![High level sync_](images/sync_high_level.png)
 
