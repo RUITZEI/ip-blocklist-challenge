@@ -3,13 +3,8 @@ package com.ruitzei.config
 import io.ktor.client.*
 import io.ktor.client.engine.cio.*
 import io.ktor.client.plugins.*
-import io.ktor.client.request.*
-import io.ktor.client.statement.*
-import io.ktor.http.*
-import io.ktor.server.engine.applicationEnvironment
 import kotlinx.coroutines.delay
 import kotlin.math.pow
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * Creates a configured HttpClient with:

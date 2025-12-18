@@ -40,5 +40,5 @@ blocklist:
   url: "https://raw.githubusercontent.com/stamparm/ipsum/master/levels/1.txt"
 
 sync:
-  initialDelaySeconds: 10
+  initialDelaySeconds: 5
   intervalMinutes: 15

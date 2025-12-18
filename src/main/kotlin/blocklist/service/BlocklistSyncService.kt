@@ -1,12 +1,10 @@
 package com.ruitzei.blocklist.service
 
-import com.ruitzei.logger.AppLogger
 import com.ruitzei.blocklist.client.BlocklistClient
+import com.ruitzei.blocklist.data.BlocklistRepository
 import com.ruitzei.blocklist.data.dao.SyncMetadataManager
 import com.ruitzei.blocklist.data.model.MetadataStatus
-import com.ruitzei.blocklist.data.BlocklistRepository
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import com.ruitzei.logger.AppLogger
 
 fun interface BlocklistSyncService {
     suspend operator fun invoke()

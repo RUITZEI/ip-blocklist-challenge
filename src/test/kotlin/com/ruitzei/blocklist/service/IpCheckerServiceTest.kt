@@ -1,9 +1,8 @@
 package com.ruitzei.blocklist.service
 
-import com.ruitzei.blocklist.data.BlocklistRepository
 import com.ruitzei.blocklist.data.BlocklistRepositoryImpl
 import com.ruitzei.blocklist.data.cache.BlocklistCacheImpl
-import io.mockk.*
+import io.mockk.mockk
 import org.junit.jupiter.api.assertNull
 import kotlin.test.Test
 import kotlin.test.assertEquals

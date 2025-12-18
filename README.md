@@ -80,7 +80,7 @@ After that, you're ready to build the project by running:
 ### Running
 To run the microservice, simply run:
 
-`docker compose up -d `
+`docker compose up -d`
 
 ### Usage
 
