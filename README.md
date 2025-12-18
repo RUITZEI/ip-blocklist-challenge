@@ -7,11 +7,11 @@ Lightweight service that validates IPv4 addresses against a curated blocklist. I
 | Name                                                | Description                                                                      |
 |-----------------------------------------------------|----------------------------------------------------------------------------------|
 | [Kotlin](https://kotlinlang.org/)                   | Programming language                                                             |
-| [Ktor](https://ktor.io/)                            | asynchronous framework for building connected applications (clients and servers) |
+| [Ktor](https://ktor.io/)                            | Asynchronous framework for building connected applications (clients and servers) |
 | [Koin](https://start.ktor.io/p/koin)                | Provides dependency injection                                                    |
 | [PostgreSQL](https://www.postgresql.org/)           | Database                                                                         |
 | [HikariCP](https://github.com/brettwooldridge/HikariCP) | Lightweight JDBC connection pool                                                 |
-| [Docker](https://www.docker.com/)                   | Containerization platform for packaging and deploying the application                                                               |
+| [Docker](https://www.docker.com/)                   | Containerization platform for packaging and deploying the application            |
 
 ## High-level architecture
 
@@ -54,14 +54,14 @@ To optimize network efficiency, the [BlocklistSyncService.kt](src/main/kotlin/bl
 * **Authentication**
   * I'm assuming this service runs as an internal microservice behind an API gateway that handles authentication. If it's not the case, we should definitely add an authentication layer.  
 * **Custom blocklist sources** 
-  * Only supports a single source for fetching the list (ipsum repository).
+  * Only supports a single source for fetching the list (currently ipsum repository).
 
 ## Building & running
 
 ### Pre-requisites
 
-- Docker (Tested with version 29.1.3)
-- Docker Compose ( version v2.35.1-desktop.1)
+- Docker (_Tested with version 29.1.3_)
+- Docker Compose (_Tested with version v2.35.1-desktop.1_)
 
 > ⚠️ **Note**: This application is designed to run in a containerized environment.
 > Running locally without Docker is not officially supported.
