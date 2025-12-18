@@ -15,4 +15,8 @@ class CustomerLogger(private val logger: Logger): AppLogger {
             logger.error(msg)
         }
     }
+
+    override fun warn(message: String) {
+        logger.warn(message)
+    }
 }

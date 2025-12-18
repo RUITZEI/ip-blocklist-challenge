@@ -36,12 +36,12 @@ class SanityCheckerServiceImpl(
         }
 
         if (metadata.status == MetadataStatus.EXPIRED) {
-            appLogger.error("Data is EXPIRED")
+            appLogger.warn("Data is EXPIRED")
             return true
         }
 
         if (metadata.consecutiveFailures >= config.blocklist.consecutiveFailureThreshold) {
-            appLogger.error("Too many failures: ${metadata.consecutiveFailures} / ${config.blocklist.consecutiveFailureThreshold} allowed")
+            appLogger.warn("Too many failures: ${metadata.consecutiveFailures} / ${config.blocklist.consecutiveFailureThreshold} allowed")
             return true
         }
 
@@ -49,7 +49,7 @@ class SanityCheckerServiceImpl(
         val ageMinutes = Duration.between(lastSuccess, Instant.now())
         val maxAge = Duration.ofMinutes(config.blocklist.maxDataAgeMinutes)
         if (ageMinutes > maxAge) {
-            appLogger.error("Data is stale: $ageMinutes minutes old")
+            appLogger.warn("Data is stale: $ageMinutes minutes old")
             return true
         }
 
