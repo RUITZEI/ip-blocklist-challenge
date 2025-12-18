@@ -11,7 +11,7 @@ fun Application.blockListCheckerRouting() {
     val ipCheckerService: IpCheckerService by inject()
 
     routing {
-        get("/checker/{ip}") {
+        get("/ips/{ip}") {
             val ip = call.parameters["ip"]
             val isValidIP = ip?.isValidIPv4()
 

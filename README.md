@@ -2,9 +2,6 @@
 
 Lightweight service that validates IPv4 addresses against a curated blocklist. It relies on data from the [ipsum blocklist](https://github.com/stamparm/ipsum), which aggregates malicious IPs from various threat feeds.
 
-### Try me out:
-https://muun-challenge-test-production.up.railway.app/checker/2.57.121.112
-
 ## Stack
 
 | Name                                                | Description                                                                      |
@@ -49,10 +46,14 @@ To make sure that we don't provide our clients with stale data, the [SanityCheck
 
 To optimize network efficiency, the [BlocklistSyncService.kt](src/main/kotlin/blocklist/service/BlocklistSyncService.kt) leverages HTTP ETags for conditional requests. Before downloading the complete blocklist, we first retrieve the file's ETag and compare it against our cached version. This ensures we only transfer data when the upstream source has actually changed, significantly reducing bandwidth consumption. (  ~99.9% bandwidth reduction when the blocklist hasn't changed.)
 
-## Out of scope
-* IPV6 IPs support.
-* Authentication
-
+## Out of Scope / Future work
+* **IPV6 IPs support**.
+  * Not supported right now -> It could be worth adding support in the future.  
+* **Authentication**
+  * I'm assuming this service runs as an internal microservice behind an API gateway that handles authentication. If it's not the case, we should definitely add an authentication layer.  
+* **Custom blocklist sources** 
+  * Only supports a single source for fetching the list (ipsum repository).
+* ** 
 
 ## Building & running
 
@@ -80,6 +81,10 @@ To run the microservice, simply run:
 
 `docker compose up -d `
 
-## Try me out:
+## Testing
+Simply run 
+`./gradlew test`
 
-https://muun-challenge-test-production.up.railway.app/checker/2.57.121.112
+# Try me out!
+
+https://muun-challenge-test-production.up.railway.app/ips/2.57.121.112

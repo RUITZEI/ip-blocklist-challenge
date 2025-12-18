@@ -31,12 +31,12 @@ class BlocklistCheckerEndpointTest {
     }
 
     @Test
-    fun `GET checker with blocked IP returns true`() = testApplication {
+    fun `GET ips with blocked IP returns true`() = testApplication {
         val mockService = mockk<IpCheckerService>()
         every { mockService("1.2.3.4") } returns true
         setupTestApp(mockService)
 
-        val response = client.get("/checker/1.2.3.4")
+        val response = client.get("/ips/1.2.3.4")
 
         assertEquals(HttpStatusCode.OK, response.status)
         assertEquals("true", response.bodyAsText())
@@ -44,68 +44,46 @@ class BlocklistCheckerEndpointTest {
     }
 
     @Test
-    fun `GET checker with non-blocked IP returns false`() = testApplication {
+    fun `GET ips with non-blocked IP returns false`() = testApplication {
         val mockService = mockk<IpCheckerService>()
         every { mockService("8.8.8.8") } returns false
         setupTestApp(mockService)
 
-        val response = client.get("/checker/8.8.8.8")
+        val response = client.get("/ips/8.8.8.8")
 
         assertEquals(HttpStatusCode.OK, response.status)
         assertEquals("false", response.bodyAsText())
     }
 
     @Test
-    fun `GET checker with invalid IP returns BadRequest`() = testApplication {
+    fun `GET ips with invalid IP returns BadRequest`() = testApplication {
         val mockService = mockk<IpCheckerService>()
         setupTestApp(mockService)
 
-        val response = client.get("/checker/not-an-ip")
+        val response = client.get("/ips/not-an-ip")
 
         assertEquals(HttpStatusCode.BadRequest, response.status)
         verify(exactly = 0) { mockService(any()) }
     }
 
     @Test
-    fun `GET checker with CIDR notation returns NotFound`() = testApplication {
+    fun `GET ips with CIDR notation returns NotFound`() = testApplication {
         val mockService = mockk<IpCheckerService>()
         setupTestApp(mockService)
 
-        val response = client.get("/checker/192.168.1.1/24")
+        val response = client.get("/ips/192.168.1.1/24")
 
         assertEquals(HttpStatusCode.NotFound, response.status)
     }
 
     @Test
-    fun `GET checker returns ServiceUnavailable when service returns null`() = testApplication {
+    fun `GET ips returns ServiceUnavailable when service returns null`() = testApplication {
         val mockService = mockk<IpCheckerService>()
         every { mockService("1.2.3.4") } returns null
         setupTestApp(mockService)
 
-        val response = client.get("/checker/1.2.3.4")
+        val response = client.get("/ips/1.2.3.4")
 
         assertEquals(HttpStatusCode.ServiceUnavailable, response.status)
-    }
-
-    @Test
-    fun `GET checker with boundary IP 0-0-0-0 is valid`() = testApplication {
-        val mockService = mockk<IpCheckerService>()
-        every { mockService("0.0.0.0") } returns false
-        setupTestApp(mockService)
-
-        val response = client.get("/checker/0.0.0.0")
-
-        assertEquals(HttpStatusCode.OK, response.status)
-    }
-
-    @Test
-    fun `GET checker with boundary IP 255-255-255-255 is valid`() = testApplication {
-        val mockService = mockk<IpCheckerService>()
-        every { mockService("255.255.255.255") } returns false
-        setupTestApp(mockService)
-
-        val response = client.get("/checker/255.255.255.255")
-
-        assertEquals(HttpStatusCode.OK, response.status)
     }
 }

@@ -11,7 +11,7 @@ import io.mockk.*
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 
-class BlocklistRepositoryImplTest {
+class SyncServiceTest {
 
     private val blocklistClient = mockk<BlocklistClient>()
     private val syncMetadataManager = mockk<SyncMetadataManager>()
@@ -96,5 +96,4 @@ class BlocklistRepositoryImplTest {
         coVerify { repository.store(ips) }
         coVerify { syncMetadataManager.recordSyncSuccess(newEtag) }
     }
-
 }

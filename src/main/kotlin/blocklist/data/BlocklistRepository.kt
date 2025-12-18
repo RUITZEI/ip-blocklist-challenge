@@ -21,6 +21,14 @@ class BlocklistRepositoryImpl(
         blocklistCache.initCache(ips.toHashSet())
     }
 
+    /**
+     * The general idea is to be able to differentiate an empty cache against an absent value.
+     * Since we're using the cache as Single Source of Truth, it being empty means that we have
+     * invalidated our data, or that the service is not yet fully initialized.
+     *
+     * In the future, we could (and probably should) return more information regarding the current service state
+     * instead of just returning null, but just tried to keep it simple for now.
+     */
     override fun isBlocked(ip: String): Boolean? {
         ensureCacheInitialized()
 
