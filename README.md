@@ -1,4 +1,4 @@
-# Muun-challenge
+# IP Blocklist Challenge
 
 Lightweight service that validates IPv4 addresses against a curated blocklist. It relies on data from the [ipsum blocklist](https://github.com/stamparm/ipsum), which aggregates malicious IPs from various threat feeds.
 
@@ -92,16 +92,3 @@ curl http://localhost:8080/ips/2.57.121.112
 ## Testing
 Simply run 
 `./gradlew test`
-
-## Try me out
-
-The service is already deployed and available for testing
-
-```
-GET https://muun-challenge-test-production.up.railway.app/ips/{ip}
-```
-
-**Example:**
-```bash
-curl https://muun-challenge-test-production.up.railway.app/ips/2.57.121.112
-```
